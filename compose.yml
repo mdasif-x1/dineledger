@@ -1,0 +1,24 @@
+# Local development MongoDB 8 single-node replica set (TRD §11).
+# Uses host port 27027 to avoid colliding with default 27017 on dev machines.
+services:
+  mongo:
+    image: mongo:8
+    container_name: dineledger-mongo
+    command: ["--replSet", "rs0", "--port", "27027", "--bind_ip_all"]
+    ports:
+      - "127.0.0.1:27027:27027"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mongosh --quiet --port 27027 --eval \"try { rs.status().ok } catch (e) { rs.initiate({_id:'rs0',members:[{_id:0,host:'127.0.0.1:27027'}]}).ok }\" | grep -q 1",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+
+volumes:
+  mongo_data:

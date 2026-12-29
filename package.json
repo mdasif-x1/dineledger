@@ -1,0 +1,50 @@
+{
+  "name": "dineledger-restaurant-saas",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings=0",
+    "test": "vitest run tests/unit",
+    "test:int": "vitest run --no-file-parallelism tests/t0-auth.test.ts tests/t0-tx.test.ts tests/integration",
+    "test:e2e": "playwright test",
+    "build": "next build",
+    "budget": "node scripts/measure-budget.mjs",
+    "db:sync-indexes": "tsx scripts/sync-indexes.ts",
+    "db:create-restaurant": "tsx scripts/create-restaurant.ts",
+    "db:create-admin": "tsx scripts/create-admin.ts",
+    "db:seed-demo": "tsx scripts/seed-demo-tamra.ts"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "2.2.2",
+    "better-auth": "1.7.32",
+    "mongodb": "7.9.1",
+    "mongoose": "9.13.7",
+    "next": "16.5.3",
+    "pino": "10.4.0",
+    "rate-limiter-flexible": "11.10.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.17.0",
+    "eslint-config-next": "16.5.3",
+    "mongodb-memory-server": "12.1.0",
+    "postcss": "8.5.35",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.18",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.79.0",
+    "vitest": "5.1.2"
+  }
+}

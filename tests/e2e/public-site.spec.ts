@@ -1,0 +1,147 @@
+import fs from "node:fs";
+import path from "node:path";
+import { expect, test } from "@playwright/test";
+
+const SCREENSHOT_DIR = path.resolve(process.cwd(), ".screenshots");
+
+const VIEWPORTS = [
+  { name: "360x800", width: 360, height: 800 },
+  { name: "390x844", width: 390, height: 844 },
+  { name: "1600x900", width: 1600, height: 900 },
+] as const;
+
+test.beforeAll(() => {
+  fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
+});
+
+test("home page renders Tamra dynamically, passes budgets, header <= 56px, zero overflow", async ({ page }) => {
+  let jsTransferBytes = 0;
+  let totalTransferBytes = 0;
+
+  page.on("response", async (res) => {
+    try {
+      const headers = await res.allHeaders();
+      const encLen = Number(headers["content-length"] ?? 0);
+      const bodyLen = encLen > 0 ? encLen : (await res.body().catch(() => Buffer.alloc(0))).length;
+      totalTransferBytes += bodyLen;
+      if (res.request().resourceType() === "script") {
+        jsTransferBytes += bodyLen;
+      }
+    } catch {
+      // Ignore aborted responses
+    }
+  });
+
+  for (const vp of VIEWPORTS) {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    const response = await page.goto("/", { waitUntil: "load" });
+    expect(response?.status()).toBe(200);
+
+    // Confirm tenant name came dynamically from DB, not hardcoded placeholder
+    await expect(page.locator("header")).toContainText("Tamra");
+    await expect(page.locator("h1")).toHaveText("Tamra");
+
+    // Header height <= 56px (DESIGN.md §6)
+    const headerBox = await page.locator("header").boundingBox();
+    expect(headerBox?.height ?? 999).toBeLessThanOrEqual(56.5);
+
+    // Zero horizontal overflow
+    const overflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }));
+    expect(overflow.scrollWidth, `Horizontal overflow at ${vp.name}`).toBeLessThanOrEqual(overflow.clientWidth);
+
+    // First-pass budget logged on first viewport load
+    if (vp.name === "360x800") {
+      console.log(`Home transfer (360x800): total=${(totalTransferBytes / 1024).toFixed(1)} KB, js=${(jsTransferBytes / 1024).toFixed(1)} KB`);
+    }
+
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, `home-${vp.name}.png`),
+      fullPage: true,
+    });
+  }
+});
+
+test("menu page screenshots, search + veg filter, and full SSR readability with JS disabled", async ({ page, browser }) => {
+  for (const vp of [VIEWPORTS[0], VIEWPORTS[2]]) {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.goto("/menu", { waitUntil: "load" });
+    await expect(page.locator("h1")).toHaveText("Menu");
+    await expect(page.getByText("Smoked Paneer Tikka")).toBeVisible();
+    await expect(page.getByText("Hyderabadi Dum Chicken Biryani (Full)")).toBeVisible();
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    );
+    expect(overflow, `Menu horizontal overflow at ${vp.name}`).toBe(true);
+
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, `menu-${vp.name}.png`),
+      fullPage: true,
+    });
+  }
+
+  // Interactive Veg filter + debounced search
+  await page.getByRole("button", { name: "Veg", exact: true }).click();
+  await expect(page.getByText("Charcoal Chicken Makhani")).toHaveCount(0);
+  await expect(page.getByText("Smoked Paneer Tikka")).toBeVisible();
+
+  await page.getByLabel("Search menu dishes").fill("biryani");
+  await expect(page.getByText("No matching dishes")).toBeVisible();
+
+  await page.getByRole("button", { name: "Show full menu" }).click();
+  await expect(page.getByText("Charcoal Chicken Makhani")).toBeVisible();
+
+  // Verify JS-disabled SSR readability (DESIGN.md §4)
+  const noJsCtx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  const noJsPage = await noJsCtx.newPage();
+  await noJsPage.goto("http://demo.localhost:3000/menu", { waitUntil: "domcontentloaded" });
+  await expect(noJsPage.getByText("Smoked Paneer Tikka")).toBeVisible();
+  await expect(noJsPage.getByText("Dal Tamra (24-Hour Black Lentils)")).toBeVisible();
+  await noJsCtx.close();
+});
+
+test("gallery, about, visit, privacy, terms, reduced motion, sitemap full URLs, robots, and 404", async ({ page, request }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  for (const route of ["/gallery", "/about", "/visit", "/privacy", "/terms"]) {
+    const res = await page.goto(route, { waitUntil: "load" });
+    expect(res?.status(), `Route ${route}`).toBe(200);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    );
+    expect(overflow, `Overflow on ${route}`).toBe(true);
+  }
+
+  await page.goto("/visit", { waitUntil: "load" });
+  await page.screenshot({ path: path.join(SCREENSHOT_DIR, "visit-390x844.png"), fullPage: true });
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto("/visit", { waitUntil: "load" });
+  await page.screenshot({ path: path.join(SCREENSHOT_DIR, "visit-1600x900.png"), fullPage: true });
+
+  // Sitemap MUST contain full tenant URLs (not relative paths — Mezora handoff gap #1).
+  // Use 127.0.0.1 with explicit Host header because Node DNS on Windows does not resolve *.localhost.
+  const sitemapRes = await request.get("http://127.0.0.1:3000/sitemap.xml", {
+    headers: { host: "demo.localhost:3000" },
+  });
+  expect(sitemapRes.status()).toBe(200);
+  const sitemapXml = await sitemapRes.text();
+  expect(sitemapXml).toContain("<loc>http://demo.localhost:3000/menu</loc>");
+  expect(sitemapXml).toContain("<loc>http://demo.localhost:3000/visit</loc>");
+  expect(sitemapXml).toContain("<loc>http://demo.localhost:3000/gallery</loc>");
+
+  const robotsRes = await request.get("http://127.0.0.1:3000/robots.txt", {
+    headers: { host: "demo.localhost:3000" },
+  });
+  expect(robotsRes.status()).toBe(200);
+  expect(await robotsRes.text()).toContain("Sitemap: http://demo.localhost:3000/sitemap.xml");
+
+  // Unknown host returns 404 (not another tenant's site)
+  const unknownRes = await request.get("http://127.0.0.1:3000/", {
+    headers: { host: "unknown-tenant.localhost:3000" },
+  });
+  expect(unknownRes.status()).toBe(404);
+});

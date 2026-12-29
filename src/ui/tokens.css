@@ -1,0 +1,55 @@
+@font-face {
+  font-family: "Lora Display";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/lora-600.woff2") format("woff2");
+}
+
+/* Design tokens — Editorial preset (DESIGN.md §3).
+ * Dynamic per-tenant overrides (--color-primary, --color-accent, contrasts)
+ * are attached inline on the (site) and (customer) layout wrappers.
+ * Contrast rule: gold (#F2B705) is strictly for fills with dark text or text on dark.
+ */
+:root {
+  --color-primary: #8e1230;
+  --color-primary-contrast: #ffffff;
+  --color-accent: #f2b705;
+  --color-accent-contrast: #1c1917;
+  --color-bg: #fbf6ee;
+  --color-surface: #ffffff;
+  --color-surface-warm: #f3eadc;
+  --color-text: #1c1917;
+  --color-muted: #57534e;
+  --color-border: #e1d6c4;
+  --color-success: #15803d;
+  --color-warning: #b45309;
+  --color-danger: #b91c1c;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  --radius-control: 8px;
+  --radius-pill: 9999px;
+  --radius-card: 16px;
+
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Lora Display", Georgia, "Times New Roman", serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
