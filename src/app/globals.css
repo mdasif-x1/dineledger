@@ -68,17 +68,26 @@
   color: var(--color-band-ink);
 }
 
-/* Lucknow / Nawabi-inspired arch portrait frame (pure CSS, zero SVG clutter). */
+/* Lucknow / Nawabi-inspired arch portrait frame on desktop, clean editorial frame on mobile. */
 .arch-frame {
-  border-radius: 999px 999px 18px 18px;
+  border-radius: 20px;
   border: 1px solid var(--color-band-line);
-  padding: 8px;
+  padding: 6px;
   background-color: rgba(255, 255, 255, 0.04);
 }
 .arch-frame-inner {
-  border-radius: 999px 999px 12px 12px;
+  border-radius: 14px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.14);
+}
+@media (min-width: 1024px) {
+  .arch-frame {
+    border-radius: 999px 999px 18px 18px;
+    padding: 8px;
+  }
+  .arch-frame-inner {
+    border-radius: 999px 999px 12px 12px;
+  }
 }
 
 /* Vintage broadsheet double-line brass frame (Dishoom x Khoya Mithai craft). */

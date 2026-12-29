@@ -56,59 +56,53 @@ export default async function HomePage() {
 
   return (
     <div>
-      {/* 1. Full-bleed dark hospitality hero band (Dishoom x Lucknow Nawabi arch frame x Masque restraint) */}
+      {/* 1. Full-bleed dark hospitality hero band (Photo-first on mobile for instant appetite + above-the-fold balance) */}
       <section className="hero-band border-b border-[var(--color-band-line)]">
-        <div className="mx-auto max-w-6xl px-4 pt-8 pb-12 sm:px-6 sm:pt-12 sm:pb-16">
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:items-center lg:gap-14">
-            <div className="min-w-0">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[var(--color-band-line)] bg-white/5 px-3.5 py-1.5 text-xs font-medium text-[var(--color-band-ink)]">
+        <div className="mx-auto max-w-6xl px-4 pt-5 pb-10 sm:px-6 sm:pt-10 sm:pb-14">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)] lg:items-center lg:gap-14">
+            <div className="order-2 min-w-0 lg:order-1">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[var(--color-band-line)] bg-white/5 px-3 py-1 text-xs font-medium text-[var(--color-band-ink)]">
                 <ClockIcon className="h-3.5 w-3.5 text-[var(--color-accent)] shrink-0" />
                 <span>{openStatus.label}</span>
               </div>
 
-              <p className="chapter-label mt-6 text-[var(--color-accent)]">
+              <p className="chapter-label mt-4 text-[var(--color-accent)] sm:mt-5">
                 House of flavour &amp; craft
               </p>
 
-              <h1 className="font-display mt-2 text-[clamp(42px,8.5vw,78px)] font-semibold leading-[1.01] text-[var(--color-band-ink)]">
+              <h1 className="font-display mt-1.5 text-[clamp(38px,8vw,76px)] font-semibold leading-[1.02] text-[var(--color-band-ink)]">
                 {restaurant.name}
               </h1>
 
               {restaurant.tagline && (
-                <p className="mt-4 max-w-[46ch] text-lg leading-relaxed text-[var(--color-band-muted)]">
+                <p className="mt-3 max-w-[46ch] text-base leading-relaxed text-[var(--color-band-muted)] sm:text-lg">
                   {restaurant.tagline}
                 </p>
               )}
 
-              <div className="mt-7 flex flex-wrap items-center gap-3">
+              <div className="mt-5 flex flex-wrap items-center gap-2.5 sm:mt-7 sm:gap-3">
                 <Link
                   href="/menu"
-                  className="press-control inline-flex min-h-12 items-center rounded-full bg-[var(--color-accent)] px-7 text-sm font-semibold text-[var(--color-accent-contrast)]"
+                  className="press-control inline-flex min-h-12 items-center rounded-full bg-[var(--color-accent)] px-6 text-sm font-semibold text-[var(--color-accent-contrast)] sm:px-7"
                 >
                   Explore menu
                 </Link>
                 <Link
                   href="/rewards/login"
-                  className="press-control inline-flex min-h-12 items-center rounded-full border border-[var(--color-band-line)] bg-white/5 px-6 text-sm font-medium text-[var(--color-band-ink)] hover:border-[var(--color-accent)]"
+                  className="press-control inline-flex min-h-12 items-center rounded-full border border-[var(--color-band-line)] bg-white/5 px-5 text-sm font-medium text-[var(--color-band-ink)] hover:border-[var(--color-accent)] sm:px-6"
                 >
                   Guest rewards
-                </Link>
-                <Link
-                  href="/visit"
-                  className="press-control inline-flex min-h-12 items-center rounded-full border border-transparent px-4 text-sm font-medium text-[var(--color-band-muted)] hover:text-[var(--color-accent)]"
-                >
-                  Visit &amp; hours &rarr;
                 </Link>
               </div>
 
               {/* Compact menu breadth stats (100% real DB counts — zero invented ratings!) */}
               {menu.categories.length > 0 && (
-                <dl className="mt-8 grid max-w-sm grid-cols-2 gap-4 border-t border-[var(--color-band-line)] pt-5 text-xs">
+                <dl className="mt-6 grid max-w-sm grid-cols-2 gap-4 border-t border-[var(--color-band-line)] pt-4 text-xs sm:mt-8 sm:pt-5">
                   <div>
                     <dt className="uppercase tracking-[0.14em] text-[var(--color-band-muted)]">
                       Menu sections
                     </dt>
-                    <dd className="font-display mt-1 text-2xl font-semibold tabular-nums text-[var(--color-accent)]">
+                    <dd className="font-display mt-0.5 text-2xl font-semibold tabular-nums text-[var(--color-accent)]">
                       {menu.categories.length}
                     </dd>
                   </div>
@@ -116,7 +110,7 @@ export default async function HomePage() {
                     <dt className="uppercase tracking-[0.14em] text-[var(--color-band-muted)]">
                       Dishes served
                     </dt>
-                    <dd className="font-display mt-1 text-2xl font-semibold tabular-nums text-[var(--color-band-ink)]">
+                    <dd className="font-display mt-0.5 text-2xl font-semibold tabular-nums text-[var(--color-band-ink)]">
                       {allItems.length}
                     </dd>
                   </div>
@@ -124,12 +118,12 @@ export default async function HomePage() {
               )}
             </div>
 
-            {/* Right column: Nawabi arch-framed focal dish photograph */}
-            <div className="mx-auto w-full min-w-0 max-w-md lg:max-w-none">
+            {/* Mobile-first editorial spread (16:10 on phone so photo + headline + CTA all sit above the fold; Nawabi arch on desktop) */}
+            <div className="order-1 mx-auto w-full min-w-0 lg:order-2">
               <div className="arch-frame w-full max-w-full overflow-hidden">
                 <div className="arch-frame-inner bg-[var(--color-band-deep)]">
                   {heroImage ? (
-                    <div className="aspect-[4/4] sm:aspect-[5/4] lg:aspect-[4/4] w-full overflow-hidden">
+                    <div className="aspect-[16/10] sm:aspect-[16/9] lg:aspect-[4/4] w-full overflow-hidden">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={heroImage.src}
