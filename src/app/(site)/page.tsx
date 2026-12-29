@@ -60,7 +60,7 @@ export default async function HomePage() {
       <section className="hero-band border-b border-[var(--color-band-line)]">
         <div className="mx-auto max-w-6xl px-4 pt-5 pb-10 sm:px-6 sm:pt-10 sm:pb-14">
           <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)] lg:items-center lg:gap-14">
-            <div className="order-2 min-w-0 lg:order-1">
+            <div className="hero-rise order-2 min-w-0 lg:order-1">
               <div className="inline-flex items-center gap-2 rounded-full border border-[var(--color-band-line)] bg-white/5 px-3 py-1 text-xs font-medium text-[var(--color-band-ink)]">
                 <ClockIcon className="h-3.5 w-3.5 text-[var(--color-accent)] shrink-0" />
                 <span>{openStatus.label}</span>
@@ -83,7 +83,7 @@ export default async function HomePage() {
               <div className="mt-5 flex flex-wrap items-center gap-2.5 sm:mt-7 sm:gap-3">
                 <Link
                   href="/menu"
-                  className="press-control inline-flex min-h-12 items-center rounded-full bg-[var(--color-accent)] px-6 text-sm font-semibold text-[var(--color-accent-contrast)] sm:px-7"
+                  className="cta-sheen press-control inline-flex min-h-12 items-center rounded-full bg-[var(--color-accent)] px-6 text-sm font-semibold text-[var(--color-accent-contrast)] sm:px-7"
                 >
                   Explore menu
                 </Link>
@@ -119,7 +119,7 @@ export default async function HomePage() {
             </div>
 
             {/* Mobile-first editorial spread (16:10 on phone so photo + headline + CTA all sit above the fold; Nawabi arch on desktop) */}
-            <div className="order-1 mx-auto w-full min-w-0 lg:order-2">
+            <div className="hero-rise-delay order-1 mx-auto w-full min-w-0 lg:order-2">
               <div className="arch-frame w-full max-w-full overflow-hidden">
                 <div className="arch-frame-inner bg-[var(--color-band-deep)]">
                   {heroImage ? (

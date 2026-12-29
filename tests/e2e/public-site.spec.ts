@@ -134,7 +134,6 @@ test("menu page screenshots, search + veg filter, and full SSR readability with 
 
   // Verify JS-disabled SSR readability (DESIGN.md §4)
   const baseUrl = process.env.E2E_BASE_URL ?? "http://demo.localhost:3000";
-  const parsedBase = new URL(baseUrl);
   const noJsCtx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const noJsPage = await noJsCtx.newPage();
   await noJsPage.goto(`${baseUrl}/menu`, { waitUntil: "domcontentloaded" });
