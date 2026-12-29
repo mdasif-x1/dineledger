@@ -56,48 +56,81 @@ export default async function HomePage() {
 
   return (
     <div>
-      {/* 1. Full-bleed dark hospitality hero band (Photo-first on mobile for instant appetite + above-the-fold balance) */}
+      {/* 1. Hero: Full-bleed atmospheric poster on mobile (Dishoom x Masque), Nawabi arch split on desktop */}
       <section className="hero-band border-b border-[var(--color-band-line)]">
-        <div className="mx-auto max-w-6xl px-4 pt-5 pb-10 sm:px-6 sm:pt-10 sm:pb-14">
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)] lg:items-center lg:gap-14">
-            <div className="hero-rise order-2 min-w-0 lg:order-1">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[var(--color-band-line)] bg-white/5 px-3 py-1 text-xs font-medium text-[var(--color-band-ink)]">
+        {/* Mobile (< 1024px): Full-bleed edge-to-edge dining room spread with rich bottom gradient scrim */}
+        <div className="relative lg:hidden">
+          {heroImage && (
+            <div className="relative h-[68dvh] min-h-[460px] max-h-[580px] w-full overflow-hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={heroImage.src}
+                srcSet={heroImage.srcSet}
+                sizes="100vw"
+                alt={
+                  restaurant.hero?.alt ??
+                  heroDish?.image?.alt ??
+                  heroDish?.name ??
+                  restaurant.name
+                }
+                width={960}
+                height={960}
+                fetchPriority="high"
+                className="h-full w-full object-cover object-center"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(to top, var(--color-band) 4%, rgba(36, 4, 12, 0.86) 36%, rgba(36, 4, 12, 0.36) 72%, rgba(36, 4, 12, 0.45) 100%)",
+                }}
+              />
+            </div>
+          )}
+
+          <div
+            className={`px-4 pb-7 sm:px-6 ${
+              heroImage ? "relative z-10 -mt-56 pt-4" : "pt-8 pb-8"
+            }`}
+          >
+            <div className="hero-rise">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/35 px-3 py-1 text-xs font-medium text-[var(--color-band-ink)] backdrop-blur-xs">
                 <ClockIcon className="h-3.5 w-3.5 text-[var(--color-accent)] shrink-0" />
                 <span>{openStatus.label}</span>
               </div>
 
-              <p className="chapter-label mt-4 text-[var(--color-accent)] sm:mt-5">
+              <p className="chapter-label mt-3.5 text-[var(--color-accent)]">
                 House of flavour &amp; craft
               </p>
 
-              <h1 className="font-display mt-1.5 text-[clamp(38px,8vw,76px)] font-semibold leading-[1.02] text-[var(--color-band-ink)]">
+              <h1 className="font-display mt-1 text-[clamp(44px,12vw,60px)] font-semibold leading-[0.98] text-[var(--color-band-ink)]">
                 {restaurant.name}
               </h1>
 
               {restaurant.tagline && (
-                <p className="mt-3 max-w-[46ch] text-base leading-relaxed text-[var(--color-band-muted)] sm:text-lg">
+                <p className="mt-2.5 max-w-[38ch] text-base leading-snug text-[#F3E8DC]">
                   {restaurant.tagline}
                 </p>
               )}
 
-              <div className="mt-5 flex flex-wrap items-center gap-2.5 sm:mt-7 sm:gap-3">
+              <div className="mt-5 flex flex-wrap items-center gap-2.5">
                 <Link
                   href="/menu"
-                  className="cta-sheen press-control inline-flex min-h-12 items-center rounded-full bg-[var(--color-accent)] px-6 text-sm font-semibold text-[var(--color-accent-contrast)] sm:px-7"
+                  className="cta-sheen press-control inline-flex min-h-12 items-center rounded-full bg-[var(--color-accent)] px-6 text-sm font-semibold text-[var(--color-accent-contrast)]"
                 >
                   Explore menu
                 </Link>
                 <Link
                   href="/rewards/login"
-                  className="press-control inline-flex min-h-12 items-center rounded-full border border-[var(--color-band-line)] bg-white/5 px-5 text-sm font-medium text-[var(--color-band-ink)] hover:border-[var(--color-accent)] sm:px-6"
+                  className="press-control inline-flex min-h-12 items-center rounded-full border border-white/25 bg-black/30 px-5 text-sm font-medium text-[var(--color-band-ink)]"
                 >
                   Guest rewards
                 </Link>
               </div>
 
-              {/* Compact menu breadth stats (100% real DB counts — zero invented ratings!) */}
               {menu.categories.length > 0 && (
-                <dl className="mt-6 grid max-w-sm grid-cols-2 gap-4 border-t border-[var(--color-band-line)] pt-4 text-xs sm:mt-8 sm:pt-5">
+                <dl className="mt-6 grid max-w-xs grid-cols-2 gap-4 border-t border-[var(--color-band-line)] pt-4 text-xs">
                   <div>
                     <dt className="uppercase tracking-[0.14em] text-[var(--color-band-muted)]">
                       Menu sections
@@ -117,18 +150,79 @@ export default async function HomePage() {
                 </dl>
               )}
             </div>
+          </div>
+        </div>
 
-            {/* Mobile-first editorial spread (16:10 on phone so photo + headline + CTA all sit above the fold; Nawabi arch on desktop) */}
-            <div className="hero-rise-delay order-1 mx-auto w-full min-w-0 lg:order-2">
+        {/* Desktop (>= 1024px): Broadsheet editorial split + Nawabi arch portrait frame */}
+        <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6 lg:pt-12 lg:pb-14">
+          <div className="hidden lg:grid lg:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)] lg:items-center lg:gap-14">
+            <div className="hero-rise min-w-0">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[var(--color-band-line)] bg-white/5 px-3.5 py-1.5 text-xs font-medium text-[var(--color-band-ink)]">
+                <ClockIcon className="h-3.5 w-3.5 text-[var(--color-accent)] shrink-0" />
+                <span>{openStatus.label}</span>
+              </div>
+
+              <p className="chapter-label mt-5 text-[var(--color-accent)]">
+                House of flavour &amp; craft
+              </p>
+
+              <h2 className="font-display mt-1.5 text-[clamp(52px,5.4vw,76px)] font-semibold leading-[1.01] text-[var(--color-band-ink)]">
+                {restaurant.name}
+              </h2>
+
+              {restaurant.tagline && (
+                <p className="mt-4 max-w-[46ch] text-lg leading-relaxed text-[var(--color-band-muted)]">
+                  {restaurant.tagline}
+                </p>
+              )}
+
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <Link
+                  href="/menu"
+                  className="cta-sheen press-control inline-flex min-h-12 items-center rounded-full bg-[var(--color-accent)] px-7 text-sm font-semibold text-[var(--color-accent-contrast)]"
+                >
+                  Explore menu
+                </Link>
+                <Link
+                  href="/rewards/login"
+                  className="press-control inline-flex min-h-12 items-center rounded-full border border-[var(--color-band-line)] bg-white/5 px-6 text-sm font-medium text-[var(--color-band-ink)] hover:border-[var(--color-accent)]"
+                >
+                  Guest rewards
+                </Link>
+              </div>
+
+              {menu.categories.length > 0 && (
+                <dl className="mt-8 grid max-w-sm grid-cols-2 gap-4 border-t border-[var(--color-band-line)] pt-5 text-xs">
+                  <div>
+                    <dt className="uppercase tracking-[0.14em] text-[var(--color-band-muted)]">
+                      Menu sections
+                    </dt>
+                    <dd className="font-display mt-1 text-2xl font-semibold tabular-nums text-[var(--color-accent)]">
+                      {menu.categories.length}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="uppercase tracking-[0.14em] text-[var(--color-band-muted)]">
+                      Dishes served
+                    </dt>
+                    <dd className="font-display mt-1 text-2xl font-semibold tabular-nums text-[var(--color-band-ink)]">
+                      {allItems.length}
+                    </dd>
+                  </div>
+                </dl>
+              )}
+            </div>
+
+            <div className="hero-rise-delay mx-auto w-full min-w-0">
               <div className="arch-frame w-full max-w-full overflow-hidden">
                 <div className="arch-frame-inner bg-[var(--color-band-deep)]">
                   {heroImage ? (
-                    <div className="aspect-[16/10] sm:aspect-[16/9] lg:aspect-[4/4] w-full overflow-hidden">
+                    <div className="aspect-[4/4] w-full overflow-hidden">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={heroImage.src}
                         srcSet={heroImage.srcSet}
-                        sizes="(max-width: 1023px) 92vw, 44vw"
+                        sizes="44vw"
                         alt={
                           restaurant.hero?.alt ??
                           heroDish?.image?.alt ??
@@ -151,20 +245,20 @@ export default async function HomePage() {
                   )}
 
                   {heroDish ? (
-                    <div className="flex items-center justify-between gap-2.5 overflow-hidden border-t border-[var(--color-band-line)] bg-[var(--color-band-deep)] px-3 py-3 sm:px-4 sm:py-3.5">
+                    <div className="flex items-center justify-between gap-2.5 overflow-hidden border-t border-[var(--color-band-line)] bg-[var(--color-band-deep)] px-4 py-3.5">
                       <div className="flex min-w-0 flex-1 items-center gap-2">
                         <DietMark diet={heroDish.diet} />
-                        <span className="truncate text-xs font-medium text-[var(--color-band-ink)] sm:text-sm">
+                        <span className="truncate text-sm font-medium text-[var(--color-band-ink)]">
                           {heroDish.name}
                         </span>
                       </div>
-                      <span className="shrink-0 tabular-nums text-xs font-semibold text-[var(--color-accent)] sm:text-sm">
+                      <span className="shrink-0 tabular-nums text-sm font-semibold text-[var(--color-accent)]">
                         {formatInr(heroDish.pricePaise)}
                       </span>
                     </div>
                   ) : (
-                    <div className="flex items-center justify-between gap-2.5 overflow-hidden border-t border-[var(--color-band-line)] bg-[var(--color-band-deep)] px-3 py-3 sm:px-4 sm:py-3.5">
-                      <span className="truncate text-xs font-medium text-[var(--color-band-ink)] sm:text-sm">
+                    <div className="flex items-center justify-between gap-2.5 overflow-hidden border-t border-[var(--color-band-line)] bg-[var(--color-band-deep)] px-4 py-3.5">
+                      <span className="truncate text-sm font-medium text-[var(--color-band-ink)]">
                         The {restaurant.name} Table
                       </span>
                       <span className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-accent)]">
@@ -179,7 +273,7 @@ export default async function HomePage() {
 
           {/* Native CSS scroll-snap tasting strip on dark band (up to 6 signature dishes) */}
           {signatureItems.length > 1 && (
-            <div className="mt-10 pt-7 border-t border-[var(--color-band-line)]">
+            <div className="mt-4 pt-6 border-t border-[var(--color-band-line)] lg:mt-10 lg:pt-7">
               <div className="flex items-center justify-between gap-3 mb-4">
                 <p className="chapter-label text-[var(--color-band-muted)]">
                   Signature tasting row
