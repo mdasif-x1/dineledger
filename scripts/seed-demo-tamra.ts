@@ -263,7 +263,13 @@ async function main() {
         featured: false,
         available: true,
         archived: false,
-        image: null,
+        image: {
+          publicId: "demo:drinks-desserts",
+          width: 960,
+          height: 960,
+          bytes: 77210,
+          alt: "Kesar Badam Lassi with cardamom chai and gulab jamun",
+        },
         sort: 10,
       },
       {
