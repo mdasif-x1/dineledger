@@ -15,6 +15,7 @@ coverage/
 .env
 .env.*
 !.env.example
+LOCAL_DEV_CREDENTIALS.md
 
 # Logs & temp
 npm-debug.log*
