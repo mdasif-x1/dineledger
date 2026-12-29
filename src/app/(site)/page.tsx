@@ -146,7 +146,7 @@ export default async function HomePage() {
                     </div>
                   )}
 
-                  {heroDish && (
+                  {heroDish ? (
                     <div className="flex items-center justify-between gap-2.5 overflow-hidden border-t border-[var(--color-band-line)] bg-[var(--color-band-deep)] px-3 py-3 sm:px-4 sm:py-3.5">
                       <div className="flex min-w-0 flex-1 items-center gap-2">
                         <DietMark diet={heroDish.diet} />
@@ -156,6 +156,15 @@ export default async function HomePage() {
                       </div>
                       <span className="shrink-0 tabular-nums text-xs font-semibold text-[var(--color-accent)] sm:text-sm">
                         {formatInr(heroDish.pricePaise)}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-between gap-2.5 overflow-hidden border-t border-[var(--color-band-line)] bg-[var(--color-band-deep)] px-3 py-3 sm:px-4 sm:py-3.5">
+                      <span className="truncate text-xs font-medium text-[var(--color-band-ink)] sm:text-sm">
+                        The {restaurant.name} Table
+                      </span>
+                      <span className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-accent)]">
+                        Dine-in &amp; Counter
                       </span>
                     </div>
                   )}
