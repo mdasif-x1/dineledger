@@ -133,9 +133,11 @@ test("menu page screenshots, search + veg filter, and full SSR readability with 
   await expect(page.getByText("Charcoal Chicken Makhani")).toBeVisible();
 
   // Verify JS-disabled SSR readability (DESIGN.md §4)
+  const baseUrl = process.env.E2E_BASE_URL ?? "http://demo.localhost:3000";
+  const parsedBase = new URL(baseUrl);
   const noJsCtx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const noJsPage = await noJsCtx.newPage();
-  await noJsPage.goto("http://demo.localhost:3000/menu", { waitUntil: "domcontentloaded" });
+  await noJsPage.goto(`${baseUrl}/menu`, { waitUntil: "domcontentloaded" });
   await expect(noJsPage.getByText("Smoked Paneer Tikka")).toBeVisible();
   await expect(noJsPage.getByText("Dal Tamra (24-Hour Black Lentils)")).toBeVisible();
   await noJsCtx.close();
@@ -144,6 +146,9 @@ test("menu page screenshots, search + veg filter, and full SSR readability with 
 test("gallery, about, visit, privacy, terms, reduced motion, sitemap full URLs, robots, and 404", async ({ page, request }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 390, height: 844 });
+  const baseUrl = process.env.E2E_BASE_URL ?? "http://demo.localhost:3000";
+  const parsedBase = new URL(baseUrl);
+  const directOrigin = `http://127.0.0.1:${parsedBase.port || "3000"}`;
 
   for (const route of ["/gallery", "/about", "/visit", "/privacy", "/terms"]) {
     const res = await page.goto(route, { waitUntil: "load" });
@@ -162,24 +167,24 @@ test("gallery, about, visit, privacy, terms, reduced motion, sitemap full URLs, 
 
   // Sitemap MUST contain full tenant URLs (not relative paths — Mezora handoff gap #1).
   // Use 127.0.0.1 with explicit Host header because Node DNS on Windows does not resolve *.localhost.
-  const sitemapRes = await request.get("http://127.0.0.1:3000/sitemap.xml", {
-    headers: { host: "demo.localhost:3000" },
+  const sitemapRes = await request.get(`${directOrigin}/sitemap.xml`, {
+    headers: { host: parsedBase.host },
   });
   expect(sitemapRes.status()).toBe(200);
   const sitemapXml = await sitemapRes.text();
-  expect(sitemapXml).toContain("<loc>http://demo.localhost:3000/menu</loc>");
-  expect(sitemapXml).toContain("<loc>http://demo.localhost:3000/visit</loc>");
-  expect(sitemapXml).toContain("<loc>http://demo.localhost:3000/gallery</loc>");
+  expect(sitemapXml).toContain(`<loc>${baseUrl}/menu</loc>`);
+  expect(sitemapXml).toContain(`<loc>${baseUrl}/visit</loc>`);
+  expect(sitemapXml).toContain(`<loc>${baseUrl}/gallery</loc>`);
 
-  const robotsRes = await request.get("http://127.0.0.1:3000/robots.txt", {
-    headers: { host: "demo.localhost:3000" },
+  const robotsRes = await request.get(`${directOrigin}/robots.txt`, {
+    headers: { host: parsedBase.host },
   });
   expect(robotsRes.status()).toBe(200);
-  expect(await robotsRes.text()).toContain("Sitemap: http://demo.localhost:3000/sitemap.xml");
+  expect(await robotsRes.text()).toContain(`Sitemap: ${baseUrl}/sitemap.xml`);
 
   // Unknown host returns 404 (not another tenant's site)
-  const unknownRes = await request.get("http://127.0.0.1:3000/", {
-    headers: { host: "unknown-tenant.localhost:3000" },
+  const unknownRes = await request.get(`${directOrigin}/`, {
+    headers: { host: `unknown-tenant.${parsedBase.host}` },
   });
   expect(unknownRes.status()).toBe(404);
 });

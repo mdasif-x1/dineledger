@@ -29,7 +29,8 @@ test.describe("Full-role E2E walkthrough", () => {
     await page.waitForURL("**/staff");
     await expect(page.getByRole("heading", { name: "New bill" })).toBeVisible();
 
-    // Tap first 2 menu tiles
+    // Switch to Small Plates category and tap first 2 menu tiles
+    await page.getByRole("button", { name: "Small Plates" }).click();
     await page.getByRole("button", { name: /Smoked Paneer Tikka/i }).click();
     await page.getByRole("button", { name: /Crispy Lotus Stem/i }).click();
     await page.getByRole("button", { name: /2 items/i }).click();

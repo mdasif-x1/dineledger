@@ -41,6 +41,11 @@ export function AdminConsoleClient({ initial }: { initial: AdminRestaurantRow[] 
     new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10),
   );
 
+  // Edit domains / plan inline state
+  const [editTarget, setEditTarget] = useState<string | null>(null);
+  const [editDomains, setEditDomains] = useState("");
+  const [editPlan, setEditPlan] = useState("standard");
+
   async function refresh(nextFilter = filter) {
     const res = await apiRequest<{ restaurants: AdminRestaurantRow[] }>(
       `/api/v1/admin/restaurants?filter=${nextFilter}`,
@@ -112,6 +117,24 @@ export function AdminConsoleClient({ initial }: { initial: AdminRestaurantRow[] 
     setPayTarget(null);
     setPayUtr("");
     setSuccess(`Recorded payment for ${r.name} until ${payPeriodEnd}.`);
+    await refresh();
+  }
+
+  async function submitEditMeta(r: AdminRestaurantRow) {
+    setError(null);
+    setSuccess(null);
+    const domains = editDomains
+      .split(",")
+      .map((d) => d.trim().toLowerCase())
+      .filter(Boolean);
+    if (domains.length === 0) return setError({ message: "At least one domain is required." });
+    const res = await apiRequest(`/api/v1/admin/restaurants/${r.id}`, {
+      method: "PATCH",
+      body: { domains, plan: editPlan.trim() || "standard" },
+    });
+    if (!res.ok) return setError({ message: res.error.message, requestId: res.error.requestId });
+    setEditTarget(null);
+    setSuccess(`Updated domains and plan for ${r.name}.`);
     await refresh();
   }
 
@@ -192,6 +215,21 @@ export function AdminConsoleClient({ initial }: { initial: AdminRestaurantRow[] 
                 <td className="px-4 py-3 text-right whitespace-nowrap space-x-2">
                   <button
                     type="button"
+                    onClick={() => {
+                      if (editTarget === r.id) {
+                        setEditTarget(null);
+                      } else {
+                        setEditTarget(r.id);
+                        setEditDomains(r.domains.join(", "));
+                        setEditPlan(r.plan);
+                      }
+                    }}
+                    className="min-h-9 rounded border border-[#CBD5E1] px-2.5 font-medium"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setPayTarget(payTarget === r.id ? null : r.id)}
                     className="min-h-9 rounded border border-[#CBD5E1] px-2.5 font-medium"
                   >
@@ -214,6 +252,45 @@ export function AdminConsoleClient({ initial }: { initial: AdminRestaurantRow[] 
           </tbody>
         </table>
       </div>
+
+      {editTarget && (
+        <div className="rounded-xl border border-[#CBD5E1] bg-white p-4 space-y-3">
+          <h2 className="text-sm font-semibold">Edit restaurant domains &amp; plan</h2>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <input
+              value={editDomains}
+              onChange={(e) => setEditDomains(e.target.value)}
+              placeholder="Comma-separated domains (no port)"
+              className="min-h-11 rounded-lg border border-[#CBD5E1] px-3 text-sm font-mono"
+            />
+            <input
+              value={editPlan}
+              onChange={(e) => setEditPlan(e.target.value)}
+              placeholder="Plan (e.g. standard)"
+              className="min-h-11 rounded-lg border border-[#CBD5E1] px-3 text-sm"
+            />
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                const target = restaurants.find((x) => x.id === editTarget);
+                if (target) void submitEditMeta(target);
+              }}
+              className="min-h-11 rounded-lg bg-[#0F172A] px-5 text-sm font-medium text-white"
+            >
+              Save changes
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditTarget(null)}
+              className="min-h-11 rounded-lg border border-[#CBD5E1] px-4 text-sm"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
 
       {payTarget && (
         <div className="rounded-xl border border-[#CBD5E1] bg-white p-4 space-y-3">

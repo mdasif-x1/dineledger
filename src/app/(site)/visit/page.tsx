@@ -22,17 +22,26 @@ export default async function VisitPage() {
     : null;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
-      <h1 className="font-display text-[clamp(30px,6vw,48px)] font-semibold text-[var(--color-primary)]">
-        Visit {restaurant.name}
-      </h1>
-      <p className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-[var(--color-muted)]">
-        <ClockIcon className="h-4 w-4 text-[var(--color-primary)]" />
-        <span>{openStatus.label}</span>
-      </p>
+    <div>
+      <section className="hero-band border-b border-[var(--color-band-line)] py-10 sm:py-12">
+        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
+          <p className="chapter-label text-[var(--color-accent)]">Hospitality</p>
+          <h1 className="font-display mt-1.5 text-[clamp(32px,6vw,54px)] font-semibold text-[var(--color-band-ink)]">
+            Visit {restaurant.name}
+          </h1>
+          <div className="rule-diamond rule-diamond-dark mx-auto mt-3 max-w-xs" aria-hidden="true">
+            <span className="rule-diamond-mark" />
+          </div>
+          <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-[var(--color-band-line)] bg-white/5 px-3.5 py-1.5 text-xs font-medium text-[var(--color-band-ink)]">
+            <ClockIcon className="h-3.5 w-3.5 text-[var(--color-accent)]" />
+            <span>{openStatus.label}</span>
+          </p>
+        </div>
+      </section>
 
-      <div className="mt-8 grid gap-6 md:grid-cols-2">
-        <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
+      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
+        <div className="grid gap-6 md:grid-cols-2">
+          <div className="double-frame rounded-[16px] bg-[var(--color-surface)] p-6">
           <h2 className="font-display text-xl font-semibold text-[var(--color-text)]">
             Address &amp; contact
           </h2>
@@ -97,7 +106,7 @@ export default async function VisitPage() {
           )}
         </div>
 
-        <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
+        <div className="double-frame rounded-[16px] bg-[var(--color-surface)] p-6">
           <h2 className="font-display text-xl font-semibold text-[var(--color-text)]">
             Opening hours (IST)
           </h2>
@@ -125,6 +134,7 @@ export default async function VisitPage() {
             </dl>
           )}
         </div>
+      </div>
       </div>
     </div>
   );

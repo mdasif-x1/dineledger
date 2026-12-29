@@ -210,6 +210,16 @@ export function OwnerMenuClient(props: {
     setItems((prev) => prev.map((x) => (x.id === item.id ? { ...x, available: !x.available } : x)));
   }
 
+  async function toggleFeatured(item: OwnerMenuItem) {
+    setError(null);
+    const res = await apiRequest(`/api/v1/menu/items/${item.id}`, {
+      method: "PATCH",
+      body: { featured: !item.featured },
+    });
+    if (!res.ok) return setError({ message: res.error.message, requestId: res.error.requestId });
+    setItems((prev) => prev.map((x) => (x.id === item.id ? { ...x, featured: !x.featured } : x)));
+  }
+
   async function saveInlinePrice(item: OwnerMenuItem) {
     const num = Number(priceDraft);
     if (!Number.isFinite(num) || num <= 0) return setError({ message: "Enter a valid rupee price." });
@@ -469,6 +479,19 @@ export function OwnerMenuClient(props: {
                       {formatRupeesFromPaise(item.pricePaise)}
                     </button>
                   )}
+
+                  {/* Two-tap featured toggle */}
+                  <button
+                    type="button"
+                    onClick={() => toggleFeatured(item)}
+                    className={`min-h-10 rounded-lg px-3 text-xs font-semibold ${
+                      item.featured
+                        ? "bg-[#FEF3C7] text-[#92400E]"
+                        : "border border-[#CBD5E1] bg-white text-[#475569]"
+                    }`}
+                  >
+                    {item.featured ? "Featured" : "Standard"}
+                  </button>
 
                   {/* Two-tap availability switch */}
                   <button

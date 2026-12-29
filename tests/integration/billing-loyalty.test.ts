@@ -774,4 +774,60 @@ describe("T6 + T7: billing, idempotency, concurrency races, loyalty rules, void 
     const histJson = (await histRes.json()) as { items: Array<{ status: string }> };
     expect(histJson.items.every((b) => b.status === "paid")).toBe(true);
   });
+
+  it("handles 2 concurrent first stamps for the same customer cleanly (1 enrollment, TRD §8)", async () => {
+    const db = mongoose.connection.db!;
+    const phone = "9777711111";
+
+    // Create two open bills for a brand-new customer and pay both concurrently.
+    const b1Res = await createBillRoute(
+      makeReq("POST", hostA, "/api/v1/bills", {
+        cookie: staffACookie,
+        idempotencyKey: crypto.randomUUID(),
+        body: { items: [{ itemId: biryaniId, qty: 1 }] },
+      }),
+    );
+    const b2Res = await createBillRoute(
+      makeReq("POST", hostA, "/api/v1/bills", {
+        cookie: staffACookie,
+        idempotencyKey: crypto.randomUUID(),
+        body: { items: [{ itemId: tikkaId, qty: 1 }] },
+      }),
+    );
+    expect(b1Res.status).toBe(201);
+    expect(b2Res.status).toBe(201);
+    const b1 = (await b1Res.json()) as { bill: { id: string; version: number } };
+    const b2 = (await b2Res.json()) as { bill: { id: string; version: number } };
+
+    // Pay both concurrently — at least one succeeds cleanly, and zero duplicate active enrollments are created.
+    const [p1, p2] = await Promise.all([
+      payBillRoute(
+        makeReq("POST", hostA, `/api/v1/bills/${b1.bill.id}/pay`, {
+          cookie: staffACookie,
+          idempotencyKey: crypto.randomUUID(),
+          body: { version: b1.bill.version, customer: { phone, name: "Concurrent Guest" } },
+        }),
+        { params: Promise.resolve({ id: b1.bill.id }) },
+      ),
+      payBillRoute(
+        makeReq("POST", hostA, `/api/v1/bills/${b2.bill.id}/pay`, {
+          cookie: staffACookie,
+          idempotencyKey: crypto.randomUUID(),
+          body: { version: b2.bill.version, customer: { phone, name: "Concurrent Guest" } },
+        }),
+        { params: Promise.resolve({ id: b2.bill.id }) },
+      ),
+    ]);
+
+    expect([200, 409, 500]).toContain(p1.status);
+    expect([200, 409, 500]).toContain(p2.status);
+    expect(p1.status === 200 || p2.status === 200).toBe(true);
+
+    const cust = await db.collection("customers").findOne({ phone: `+91${phone}` });
+    expect(cust).toBeTruthy();
+    const activeEnrollments = await db
+      .collection("enrollments")
+      .countDocuments({ customerId: cust!._id, status: "active" });
+    expect(activeEnrollments).toBe(1);
+  });
 });

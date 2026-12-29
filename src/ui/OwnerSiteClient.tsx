@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useMemo, useState, type ChangeEvent, type FormEvent } from "react";
+import { validateThemeContrast } from "@/lib/contrast";
 import { apiRequest } from "./apiClient";
 import { StatusBanner } from "./UtilityShell";
 
@@ -28,6 +29,18 @@ export function OwnerSiteClient({ initial }: { initial: SiteSettingsData }) {
   const [rightsConfirmed, setRightsConfirmed] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadMsg, setUploadMsg] = useState<string | null>(null);
+
+  const liveContrast = useMemo(() => {
+    const hex = /^#[0-9a-fA-F]{6}$/;
+    if (!hex.test(form.theme.primary.trim()) || !hex.test(form.theme.accent.trim())) {
+      return { validHex: false as const, ok: false, failures: ["Enter 6-digit hex colours (e.g. #8E1230)"] };
+    }
+    const check = validateThemeContrast({
+      primary: form.theme.primary.trim(),
+      accent: form.theme.accent.trim(),
+    });
+    return { validHex: true as const, ok: check.ok, failures: check.failures };
+  }, [form.theme.primary, form.theme.accent]);
 
   async function save(e: FormEvent) {
     e.preventDefault();
@@ -177,6 +190,20 @@ export function OwnerSiteClient({ initial }: { initial: SiteSettingsData }) {
               className="mt-1 min-h-11 w-full rounded-lg border border-[#CBD5E1] px-3 font-mono"
             />
           </label>
+          <div className="sm:col-span-2 rounded-lg border border-[#E2E8F0] bg-[#FAF4E8] px-3.5 py-2.5 text-xs">
+            <span
+              className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-semibold ${
+                liveContrast.ok
+                  ? "bg-[#DCFCE7] text-[#166534]"
+                  : "bg-[#FEE2E2] text-[#991B1B]"
+              }`}
+            >
+              {liveContrast.ok ? "WCAG 2.2 AA Contrast: Pass (≥ 4.5:1)" : "Contrast Check Failed"}
+            </span>
+            {!liveContrast.ok && liveContrast.failures[0] && (
+              <p className="mt-1 text-[#991B1B]">{liveContrast.failures[0]}</p>
+            )}
+          </div>
         </div>
 
         <fieldset className="space-y-2 border-t border-[#E2E8F0] pt-4">

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { resolveImage } from "@/lib/imageUrl";
 import { formatInr } from "@/lib/money";
 import { isWithinOfferWindow } from "@/lib/time";
+import { findActiveCampaign } from "@/modules/loyalty";
 import { getPublicMenu } from "@/modules/menu";
 import { requireSiteContext } from "@/platform/siteContext";
 import {
@@ -19,7 +20,10 @@ const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 
 export default async function HomePage() {
   const { restaurant, openStatus } = await requireSiteContext();
-  const menu = await getPublicMenu(restaurant.id);
+  const [menu, campaign] = await Promise.all([
+    getPublicMenu(restaurant.id),
+    findActiveCampaign(restaurant.id),
+  ]);
 
   const allItems = menu.categories.flatMap((c) => c.items);
   const featuredItems = allItems.filter((item) => item.featured);
@@ -88,6 +92,12 @@ export default async function HomePage() {
                   className="press-control inline-flex min-h-12 items-center rounded-full border border-[var(--color-band-line)] bg-white/5 px-6 text-sm font-medium text-[var(--color-band-ink)] hover:border-[var(--color-accent)]"
                 >
                   Guest rewards
+                </Link>
+                <Link
+                  href="/visit"
+                  className="press-control inline-flex min-h-12 items-center rounded-full border border-transparent px-4 text-sm font-medium text-[var(--color-band-muted)] hover:text-[var(--color-accent)]"
+                >
+                  Visit &amp; hours &rarr;
                 </Link>
               </div>
 
@@ -364,7 +374,7 @@ export default async function HomePage() {
                           width={480}
                           height={640}
                           loading="lazy"
-                          className="h-full w-full object-cover"
+                          className="img-zoom h-full w-full object-cover"
                         />
                       </div>
                     ) : (
@@ -473,6 +483,78 @@ export default async function HomePage() {
                   </Link>
                 );
               })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 4b. Guest Rewards Spotlight (live campaign rules from DB) */}
+      {campaign && campaign.active && (
+        <section aria-labelledby="rewards-spotlight-heading" className="border-t border-[var(--color-border)] bg-[var(--color-surface-warm)] py-12 sm:py-16">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="double-frame rounded-[16px] bg-[var(--color-surface)] p-6 sm:p-10">
+              <div className="grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-center">
+                <div>
+                  <p className="chapter-label">Guest Loyalty Pass</p>
+                  <h2
+                    id="rewards-spotlight-heading"
+                    className="font-display mt-1.5 text-3xl sm:text-4xl font-semibold text-[var(--color-primary)]"
+                  >
+                    Dine with us, earn on every visit
+                  </h2>
+                  <p className="mt-3 max-w-[54ch] text-base text-[var(--color-text)] leading-relaxed">
+                    Share your mobile number when settling your bill at the counter to collect visit stamps automatically.
+                  </p>
+                  <div className="mt-6 flex flex-wrap items-center gap-3">
+                    <Link
+                      href="/rewards/login"
+                      className="press-control inline-flex min-h-12 items-center rounded-full bg-[var(--color-primary)] px-6 text-sm font-semibold text-[var(--color-primary-contrast)]"
+                    >
+                      Check your rewards pass
+                    </Link>
+                    <Link
+                      href="/terms"
+                      className="inline-flex min-h-12 items-center px-3 text-sm font-semibold text-[var(--color-primary)] hover:underline"
+                    >
+                      Full programme rules &rarr;
+                    </Link>
+                  </div>
+                </div>
+                <dl className="grid grid-cols-2 gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-4 sm:p-5">
+                  <div>
+                    <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted)]">
+                      Visits to unlock
+                    </dt>
+                    <dd className="font-display mt-1 text-2xl font-semibold tabular-nums text-[var(--color-primary)]">
+                      {campaign.visitsRequired} visits
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted)]">
+                      Reward rate
+                    </dt>
+                    <dd className="font-display mt-1 text-2xl font-semibold tabular-nums text-[var(--color-primary)]">
+                      {(campaign.rateBps / 100).toFixed(campaign.rateBps % 100 === 0 ? 0 : 1)}% back
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted)]">
+                      Max reward value
+                    </dt>
+                    <dd className="font-display mt-1 text-xl font-semibold tabular-nums text-[var(--color-text)]">
+                      {formatInr(campaign.capPaise)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-muted)]">
+                      Cycle window
+                    </dt>
+                    <dd className="font-display mt-1 text-xl font-semibold tabular-nums text-[var(--color-text)]">
+                      {campaign.cycleDays} days
+                    </dd>
+                  </div>
+                </dl>
+              </div>
             </div>
           </div>
         </section>
