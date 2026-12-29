@@ -6,22 +6,33 @@
   src: url("/fonts/lora-600.woff2") format("woff2");
 }
 
-/* Design tokens — Editorial preset (DESIGN.md §3).
+/* Multi-preset Hospitality Design System (DESIGN.md §3).
  * Dynamic per-tenant overrides (--color-primary, --color-accent, contrasts)
- * are attached inline on the (site) and (customer) layout wrappers.
- * Contrast rule: gold (#F2B705) is strictly for fills with dark text or text on dark.
+ * are attached inline on (site) and (customer) layout wrappers.
+ * Presets:
+ *   editorial -> Royal Nawabi Heritage (Dishoom x Chhappan Bhog / Lucknow)
+ *   spice     -> Festive Mithai Pop (Bombay Sweet Shop x O Pedro)
+ *   minimal   -> Dark Culinary Atelier (Masque x Khoya Mithai)
+ * Contrast rule: gold (#F2B705) is strictly for fills with dark text (#1C1917) or text on dark bands.
  */
-:root {
+:root,
+[data-preset="editorial"] {
   --color-primary: #8e1230;
   --color-primary-contrast: #ffffff;
   --color-accent: #f2b705;
   --color-accent-contrast: #1c1917;
-  --color-bg: #fbf6ee;
-  --color-surface: #ffffff;
-  --color-surface-warm: #f3eadc;
-  --color-text: #1c1917;
-  --color-muted: #57534e;
-  --color-border: #e1d6c4;
+  --color-band: #4f091b;
+  --color-band-deep: #340511;
+  --color-band-ink: #fdf6e8;
+  --color-band-muted: #e5d2b5;
+  --color-band-line: rgba(242, 183, 5, 0.34);
+  --color-brass: #b88b2c;
+  --color-bg: #faf4e8;
+  --color-surface: #fffdf8;
+  --color-surface-warm: #f1e6d2;
+  --color-text: #1f1715;
+  --color-muted: #5a4c46;
+  --color-border: #d9c8ab;
   --color-success: #15803d;
   --color-warning: #b45309;
   --color-danger: #b91c1c;
@@ -41,6 +52,36 @@
 
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-display: "Lora Display", Georgia, "Times New Roman", serif;
+}
+
+[data-preset="spice"] {
+  --color-band: #0d3c2e;
+  --color-band-deep: #08271e;
+  --color-band-ink: #fcf7eb;
+  --color-band-muted: #cde0d4;
+  --color-band-line: rgba(242, 183, 5, 0.42);
+  --color-brass: #b8861e;
+  --color-bg: #f8f4e6;
+  --color-surface: #fffef9;
+  --color-surface-warm: #ebe4cf;
+  --color-text: #16211c;
+  --color-muted: #46574f;
+  --color-border: #cfc4a4;
+}
+
+[data-preset="minimal"] {
+  --color-band: #181513;
+  --color-band-deep: #0f0d0c;
+  --color-band-ink: #f7f2e8;
+  --color-band-muted: #cfc5b6;
+  --color-band-line: rgba(216, 168, 59, 0.36);
+  --color-brass: #a88332;
+  --color-bg: #f5f1ea;
+  --color-surface: #ffffff;
+  --color-surface-warm: #eae3d6;
+  --color-text: #181513;
+  --color-muted: #585049;
+  --color-border: #d5ccbd;
 }
 
 @media (prefers-reduced-motion: reduce) {

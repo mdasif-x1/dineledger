@@ -27,6 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function SiteLayout({ children }: { children: ReactNode }) {
   const { restaurant, themeStyle } = await requireSiteContext();
+  const preset = restaurant.theme.preset || "editorial";
   const telHref = restaurant.content.phone
     ? `tel:${restaurant.content.phone.replace(/\s+/g, "")}`
     : null;
@@ -34,6 +35,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
 
   return (
     <div
+      data-preset={preset}
       style={themeStyle as CSSProperties}
       className="min-h-dvh flex flex-col bg-[var(--color-bg)] text-[var(--color-text)]"
     >
@@ -41,12 +43,12 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
         Skip to content
       </a>
 
-      {/* Header: max 56px tall, single clean bar, zero overlap (DESIGN.md §6). */}
-      <header className="sticky top-0 z-30 h-14 border-b border-[var(--color-border)] bg-[var(--color-bg)]">
+      {/* Header: max 56px tall, blends seamlessly into dark hospitality hero band (DESIGN.md §6). */}
+      <header className="sticky top-0 z-30 h-14 border-b border-[var(--color-band-line)] bg-[var(--color-band-deep)] text-[var(--color-band-ink)]">
         <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link
             href="/"
-            className="font-display text-xl font-semibold text-[var(--color-primary)] leading-none truncate min-h-12 flex items-center"
+            className="font-display text-xl font-semibold tracking-tight text-[var(--color-band-ink)] leading-none truncate min-h-12 flex items-center"
           >
             {restaurant.name}
           </Link>
@@ -54,14 +56,14 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
           <nav aria-label="Primary" className="flex items-center gap-1 sm:gap-2 shrink-0">
             <Link
               href="/menu"
-              className="press-control inline-flex min-h-12 items-center px-3 text-sm font-medium text-[var(--color-text)] hover:text-[var(--color-primary)] rounded-lg"
+              className="press-control inline-flex min-h-12 items-center px-3 text-sm font-medium text-[var(--color-band-ink)] hover:text-[var(--color-accent)] rounded-lg"
             >
               Menu
             </Link>
             {telHref ? (
               <a
                 href={telHref}
-                className="press-control inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[var(--color-primary)] px-4 text-sm font-medium text-[var(--color-primary-contrast)]"
+                className="press-control inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[var(--color-accent)] px-4 text-sm font-semibold text-[var(--color-accent-contrast)]"
               >
                 <PhoneIcon className="h-3.5 w-3.5" />
                 <span>Call</span>
@@ -69,7 +71,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
             ) : (
               <Link
                 href="/visit"
-                className="press-control inline-flex min-h-10 items-center rounded-full bg-[var(--color-primary)] px-4 text-sm font-medium text-[var(--color-primary-contrast)]"
+                className="press-control inline-flex min-h-10 items-center rounded-full bg-[var(--color-accent)] px-4 text-sm font-semibold text-[var(--color-accent-contrast)]"
               >
                 Visit
               </Link>
@@ -82,51 +84,53 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
         {children}
       </main>
 
-      <footer className="mt-12 border-t border-[var(--color-border)] bg-[var(--color-surface)]">
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+      <footer className="band-deep border-t-2 border-[var(--color-brass)]">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+          <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
             <div className="max-w-sm">
-              <p className="font-display text-lg font-semibold text-[var(--color-primary)]">
+              <p className="font-display text-2xl font-semibold text-[var(--color-accent)]">
                 {restaurant.name}
               </p>
               {restaurant.tagline && (
-                <p className="mt-1 text-sm text-[var(--color-muted)]">{restaurant.tagline}</p>
+                <p className="mt-2 text-sm text-[var(--color-band-muted)] leading-relaxed">
+                  {restaurant.tagline}
+                </p>
               )}
               {restaurant.content.address && (
-                <p className="mt-2 text-sm text-[var(--color-muted)] leading-relaxed">
+                <p className="mt-3 text-sm text-[var(--color-band-ink)]/85 leading-relaxed">
                   {restaurant.content.address}
                 </p>
               )}
             </div>
 
-            <nav aria-label="Footer" className="grid grid-cols-2 gap-x-8 gap-y-1 text-sm">
-              <Link href="/menu" className="min-h-12 flex items-center text-[var(--color-text)] hover:text-[var(--color-primary)]">
+            <nav aria-label="Footer" className="grid grid-cols-2 gap-x-10 gap-y-1 text-sm">
+              <Link href="/menu" className="min-h-11 flex items-center text-[var(--color-band-ink)] hover:text-[var(--color-accent)]">
                 Menu
               </Link>
-              <Link href="/rewards/login" className="min-h-12 flex items-center text-[var(--color-text)] hover:text-[var(--color-primary)]">
+              <Link href="/rewards/login" className="min-h-11 flex items-center text-[var(--color-band-ink)] hover:text-[var(--color-accent)]">
                 Rewards login
               </Link>
               {showGalleryLink && (
-                <Link href="/gallery" className="min-h-12 flex items-center text-[var(--color-text)] hover:text-[var(--color-primary)]">
+                <Link href="/gallery" className="min-h-11 flex items-center text-[var(--color-band-ink)] hover:text-[var(--color-accent)]">
                   Gallery
                 </Link>
               )}
-              <Link href="/about" className="min-h-12 flex items-center text-[var(--color-text)] hover:text-[var(--color-primary)]">
+              <Link href="/about" className="min-h-11 flex items-center text-[var(--color-band-ink)] hover:text-[var(--color-accent)]">
                 About
               </Link>
-              <Link href="/visit" className="min-h-12 flex items-center text-[var(--color-text)] hover:text-[var(--color-primary)]">
+              <Link href="/visit" className="min-h-11 flex items-center text-[var(--color-band-ink)] hover:text-[var(--color-accent)]">
                 Visit &amp; hours
               </Link>
-              <Link href="/privacy" className="min-h-12 flex items-center text-[var(--color-muted)] hover:text-[var(--color-text)]">
+              <Link href="/privacy" className="min-h-11 flex items-center text-[var(--color-band-muted)] hover:text-[var(--color-band-ink)]">
                 Privacy
               </Link>
-              <Link href="/terms" className="min-h-12 flex items-center text-[var(--color-muted)] hover:text-[var(--color-text)]">
+              <Link href="/terms" className="min-h-11 flex items-center text-[var(--color-band-muted)] hover:text-[var(--color-band-ink)]">
                 Terms
               </Link>
             </nav>
           </div>
 
-          <div className="mt-8 border-t border-[var(--color-border)] pt-5 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between text-xs text-[var(--color-muted)]">
+          <div className="mt-10 border-t border-[var(--color-band-line)] pt-5 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between text-xs text-[var(--color-band-muted)]">
             <p>&copy; {new Date().getUTCFullYear()} {restaurant.name}</p>
             {restaurant.isSampleDemo && (
               <p>Sample demo data — replace details, prices, and photos before live launch.</p>

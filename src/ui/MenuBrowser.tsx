@@ -148,20 +148,25 @@ export function MenuBrowser({ categories }: { categories: PublicMenuCategoryView
           </button>
         </div>
       ) : (
-        <div className="mt-8 space-y-12">
+        <div className="mt-8 space-y-10">
           {filtered.map((cat) => (
             <section
               key={cat.id}
               id={`cat-${cat.id}`}
               aria-labelledby={`cat-heading-${cat.id}`}
-              className="scroll-mt-32 menu-section-cv"
+              className="double-frame scroll-mt-32 menu-section-cv rounded-[16px] bg-[var(--color-surface)] p-5 sm:p-7"
             >
-              <h2
-                id={`cat-heading-${cat.id}`}
-                className="font-display text-2xl font-semibold text-[var(--color-primary)] pb-3 border-b border-[var(--color-border)]"
-              >
-                {cat.name}
-              </h2>
+              <div className="flex items-baseline justify-between gap-2 pb-3 border-b border-[var(--color-border)]">
+                <h2
+                  id={`cat-heading-${cat.id}`}
+                  className="font-display text-2xl sm:text-3xl font-semibold text-[var(--color-primary)]"
+                >
+                  {cat.name}
+                </h2>
+                <span className="text-xs font-medium text-[var(--color-muted)] tabular-nums">
+                  {cat.items.length} item{cat.items.length === 1 ? "" : "s"}
+                </span>
+              </div>
               <ul className="divide-y divide-[var(--color-border)]">
                 {cat.items.map((item) => (
                   <li key={item.id} id={`item-${item.id}`} className="scroll-mt-32 py-4 flex gap-4 items-start">

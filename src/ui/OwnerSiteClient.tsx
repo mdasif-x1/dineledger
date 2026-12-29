@@ -139,6 +139,26 @@ export function OwnerSiteClient({ initial }: { initial: SiteSettingsData }) {
               className="mt-1 min-h-11 w-full rounded-lg border border-[#CBD5E1] px-3"
             />
           </label>
+          <label className="block text-sm sm:col-span-2">
+            <span className="font-medium">Visual style preset</span>
+            <select
+              value={form.theme.preset}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  theme: {
+                    ...form.theme,
+                    preset: e.target.value as "editorial" | "minimal" | "spice",
+                  },
+                })
+              }
+              className="mt-1 min-h-11 w-full rounded-lg border border-[#CBD5E1] bg-white px-3"
+            >
+              <option value="editorial">Royal Nawabi Heritage (Oxblood, Ivory &amp; Brass)</option>
+              <option value="spice">Festive Mithai Pop (Emerald, Pistachio &amp; Saffron)</option>
+              <option value="minimal">Dark Culinary Atelier (Charcoal, Alabaster &amp; Gold)</option>
+            </select>
+          </label>
           <label className="block text-sm">
             <span className="font-medium">Primary colour (WCAG 4.5:1 checked)</span>
             <input

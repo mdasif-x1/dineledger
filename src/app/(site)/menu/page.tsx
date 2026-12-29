@@ -34,18 +34,27 @@ export default async function MenuPage() {
   }));
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
-      <h1 className="font-display text-[clamp(30px,6vw,48px)] font-semibold text-[var(--color-primary)]">
-        Menu
-      </h1>
-      <p className="mt-2 text-sm text-[var(--color-muted)]">
-        View-only menu. Please order at the table or counter.
-      </p>
+    <div>
+      {/* Dark broadsheet menu masthead */}
+      <section className="hero-band border-b border-[var(--color-band-line)] py-10 sm:py-14">
+        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
+          <p className="chapter-label text-[var(--color-accent)]">{restaurant.name}</p>
+          <h1 className="font-display mt-2 text-[clamp(36px,7vw,56px)] font-semibold text-[var(--color-band-ink)] leading-tight">
+            Menu
+          </h1>
+          <div className="rule-diamond rule-diamond-dark mt-3 mx-auto max-w-xs" aria-hidden="true">
+            <span className="rule-diamond-mark" />
+          </div>
+          <p className="mt-3 text-sm text-[var(--color-band-muted)]">
+            View-only menu. Please order at the table or counter.
+          </p>
+        </div>
+      </section>
 
-      <div className="mt-6">
+      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
         {viewCategories.length === 0 ? (
-          <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center">
-            <p className="font-display text-xl font-semibold text-[var(--color-text)]">
+          <div className="double-frame rounded-[16px] bg-[var(--color-surface)] p-10 text-center">
+            <p className="font-display text-2xl font-semibold text-[var(--color-text)]">
               Menu coming soon
             </p>
             <p className="mt-2 text-sm text-[var(--color-muted)]">

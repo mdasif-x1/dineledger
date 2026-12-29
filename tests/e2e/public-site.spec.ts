@@ -14,6 +14,35 @@ test.beforeAll(() => {
   fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
 });
 
+async function revealLazyContent(page: import("@playwright/test").Page) {
+  await page.evaluate(async () => {
+    const step = Math.max(300, Math.floor(window.innerHeight * 0.75));
+    for (let y = 0; y <= document.documentElement.scrollHeight; y += step) {
+      window.scrollTo(0, y);
+      await new Promise((r) => setTimeout(r, 80));
+    }
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    await new Promise((r) => setTimeout(r, 150));
+    await Promise.all(
+      Array.from(document.querySelectorAll("img")).map((img) => {
+        if (img.complete) return Promise.resolve();
+        img.loading = "eager";
+        return new Promise<void>((resolve) => {
+          const timer = setTimeout(resolve, 2500);
+          const done = () => {
+            clearTimeout(timer);
+            resolve();
+          };
+          img.addEventListener("load", done, { once: true });
+          img.addEventListener("error", done, { once: true });
+        });
+      }),
+    );
+    window.scrollTo(0, 0);
+    await new Promise((r) => setTimeout(r, 80));
+  });
+}
+
 test("home page renders Tamra dynamically, passes budgets, header <= 56px, zero overflow", async ({ page }) => {
   let jsTransferBytes = 0;
   let totalTransferBytes = 0;
@@ -45,18 +74,24 @@ test("home page renders Tamra dynamically, passes budgets, header <= 56px, zero 
     const headerBox = await page.locator("header").boundingBox();
     expect(headerBox?.height ?? 999).toBeLessThanOrEqual(56.5);
 
-    // Zero horizontal overflow
+    // Zero horizontal overflow (also check hero arch frame stays inside viewport!)
     const overflow = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       clientWidth: document.documentElement.clientWidth,
     }));
     expect(overflow.scrollWidth, `Horizontal overflow at ${vp.name}`).toBeLessThanOrEqual(overflow.clientWidth);
 
+    const archBox = await page.locator(".arch-frame").first().boundingBox();
+    if (archBox) {
+      expect(archBox.x + archBox.width, `Hero arch clipped at ${vp.name}`).toBeLessThanOrEqual(vp.width + 0.5);
+    }
+
     // First-pass budget logged on first viewport load
     if (vp.name === "360x800") {
       console.log(`Home transfer (360x800): total=${(totalTransferBytes / 1024).toFixed(1)} KB, js=${(jsTransferBytes / 1024).toFixed(1)} KB`);
     }
 
+    await revealLazyContent(page);
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, `home-${vp.name}.png`),
       fullPage: true,
@@ -77,6 +112,9 @@ test("menu page screenshots, search + veg filter, and full SSR readability with 
     );
     expect(overflow, `Menu horizontal overflow at ${vp.name}`).toBe(true);
 
+    await revealLazyContent(page);
+    await page.addStyleTag({ content: ".menu-section-cv { content-visibility: visible !important; }" });
+    await expect(page.getByRole("heading", { name: "Drinks & Desserts" })).toBeVisible();
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, `menu-${vp.name}.png`),
       fullPage: true,

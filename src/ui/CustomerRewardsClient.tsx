@@ -70,7 +70,7 @@ export function CustomerRewardsClient({ initial }: { initial: RewardsDashboardDa
       {initial.usableRewards.length > 0 && (
         <section
           aria-label="Unlocked rewards"
-          className="rounded-2xl bg-[var(--color-primary)] p-5 text-[var(--color-primary-contrast)] space-y-4"
+          className="hero-band double-frame-dark rounded-2xl p-6 space-y-4"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="font-display text-xl font-semibold">Ready to use</h2>
@@ -113,8 +113,9 @@ export function CustomerRewardsClient({ initial }: { initial: RewardsDashboardDa
       )}
 
       {/* Current visit progress */}
-      <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 space-y-3">
-        <h2 className="font-display text-lg font-semibold text-[var(--color-text)]">
+      <section className="double-frame rounded-2xl bg-[var(--color-surface)] p-6 space-y-3">
+        <p className="chapter-label">Membership pass</p>
+        <h2 className="font-display text-xl font-semibold text-[var(--color-primary)]">
           Current visit cycle
         </h2>
         {initial.progress ? (
