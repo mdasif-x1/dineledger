@@ -1,9 +1,16 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { resolveImage } from "@/lib/imageUrl";
 import { formatInr } from "@/lib/money";
 import { getPublicMenu } from "@/modules/menu";
+import { listMySessionOrders, TABLE_SESSION_COOKIE } from "@/modules/ordering";
 import { requireSiteContext } from "@/platform/siteContext";
-import { MenuBrowser, type PublicMenuCategoryView } from "@/ui/MenuBrowser";
+import {
+  MenuBrowser,
+  type PublicMenuCategoryView,
+  type TableOrderView,
+  type TableSessionBanner,
+} from "@/ui/MenuBrowser";
 
 export const dynamic = "force-dynamic";
 
@@ -11,9 +18,38 @@ export const metadata: Metadata = {
   title: "Menu",
 };
 
-export default async function MenuPage() {
+export default async function MenuPage(props: {
+  searchParams?: Promise<{ tableStatus?: string }>;
+}) {
   const { restaurant } = await requireSiteContext();
-  const menu = await getPublicMenu(restaurant.id);
+  const [menu, ck, sp] = await Promise.all([
+    getPublicMenu(restaurant.id),
+    cookies(),
+    props.searchParams ?? Promise.resolve({} as { tableStatus?: string }),
+  ]);
+  const sessionSecret = ck.get(TABLE_SESSION_COOKIE)?.value ?? null;
+  const { session: activeTable, orders: rawOrders } = await listMySessionOrders({
+    restaurantId: restaurant.id,
+    sessionSecret,
+  });
+
+  const initialTableSession: TableSessionBanner | null = activeTable
+    ? {
+        tableLabel: activeTable.tableLabel,
+        expiresAt: activeTable.expiresAt.toISOString(),
+      }
+    : null;
+
+  const initialOrders: TableOrderView[] = rawOrders.map((o) => ({
+    id: o.id,
+    tableLabel: o.tableLabel,
+    items: o.items,
+    subtotalPaise: o.subtotalPaise,
+    status: o.status,
+    prepMinutes: o.prepMinutes,
+    note: o.note,
+    createdAt: o.createdAt.toISOString(),
+  }));
 
   const viewCategories: PublicMenuCategoryView[] = menu.categories.map((cat) => ({
     id: cat.id,
@@ -24,6 +60,7 @@ export default async function MenuPage() {
         id: item.id,
         name: item.name,
         description: item.description,
+        pricePaise: item.pricePaise,
         priceFormatted: formatInr(item.pricePaise),
         diet: item.diet,
         imgSrc: img?.src ?? null,
@@ -46,7 +83,11 @@ export default async function MenuPage() {
             <span className="rule-diamond-mark" />
           </div>
           <p className="mt-3 text-sm text-[var(--color-band-muted)]">
-            View-only menu. Please order at the table or counter.
+            {initialTableSession
+              ? `Seated at Table ${initialTableSession.tableLabel} — tap + to add dishes and send your order.`
+              : sp.tableStatus === "suspended"
+                ? "Online ordering is temporarily paused for this restaurant."
+                : "View-only menu. Please order at the table or counter."}
           </p>
         </div>
       </section>
@@ -62,7 +103,11 @@ export default async function MenuPage() {
             </p>
           </div>
         ) : (
-          <MenuBrowser categories={viewCategories} />
+          <MenuBrowser
+            categories={viewCategories}
+            initialTableSession={initialTableSession}
+            initialOrders={initialOrders}
+          />
         )}
       </div>
     </div>

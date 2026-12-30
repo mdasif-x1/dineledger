@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { normalizeIndianPhone } from "@/lib/phone";
 import { getBusinessDate } from "@/lib/time";
 import {
@@ -25,6 +26,7 @@ import {
   aggregatePaidBillsTotal,
   attachCustomerToPaidBillAtomic,
   findBillById,
+  findOpenBillByTableLabel,
   insertOpenBill,
   listAllPaidBillsForCustomer,
   listBillsPaginated,
@@ -39,6 +41,24 @@ import {
   type BillLineItem,
   type BillRecord,
 } from "./repo";
+
+export type BillPaidHook = (ctx: {
+  restaurantId: string;
+  billId: string;
+  tableLabel: string | null;
+  now: Date;
+  session: mongoose.ClientSession;
+}) => Promise<void>;
+
+const billPaidHooks: BillPaidHook[] = [];
+
+export function registerBillPaidHook(hook: BillPaidHook): void {
+  billPaidHooks.push(hook);
+}
+
+export function clearBillPaidHooksForTests(): void {
+  billPaidHooks.length = 0;
+}
 
 export type { BillLineItem, BillRecord };
 export {
@@ -425,6 +445,16 @@ export async function payBill(params: {
       );
       if (!paidBill) {
         throw new AppError("CONFLICT", "Bill was already paid or modified concurrently.");
+      }
+
+      for (const hook of billPaidHooks) {
+        await hook({
+          restaurantId: params.restaurantId,
+          billId: paidBill.id,
+          tableLabel: paidBill.tableLabel,
+          now,
+          session,
+        });
       }
 
       await writeAuditLog(
@@ -833,4 +863,76 @@ export async function voidBill(params: {
     );
     return response;
   });
+}
+
+/**
+ * Stage 2 (TRD §9): Adds accepted QR order items into the table's open bill
+ * (or opens a new bill for that table) inside the caller's MongoDB transaction.
+ */
+export async function upsertTableOpenBillItemsInTx(params: {
+  restaurantId: string;
+  tableLabel: string;
+  items: BillLineItem[];
+  actorId: string;
+  session: mongoose.ClientSession;
+}): Promise<BillRecord> {
+  const existing = await findOpenBillByTableLabel(
+    params.restaurantId,
+    params.tableLabel,
+    params.session,
+  );
+
+  if (!existing) {
+    const num = await nextBillNumber(params.restaurantId, params.session);
+    const subtotalPaise = params.items.reduce((acc, i) => acc + i.unitPaise * i.qty, 0);
+    return insertOpenBill(
+      {
+        restaurantId: params.restaurantId,
+        number: num,
+        tableLabel: params.tableLabel,
+        items: params.items,
+        subtotalPaise,
+        createdBy: params.actorId,
+      },
+      params.session,
+    );
+  }
+
+  const merged = new Map<string, BillLineItem>();
+  for (const line of existing.items) {
+    merged.set(line.itemId, { ...line });
+  }
+  for (const line of params.items) {
+    const cur = merged.get(line.itemId);
+    if (cur) {
+      const nextQty = cur.qty + line.qty;
+      if (nextQty > 99) {
+        throw new AppError("VALIDATION", `Quantity for "${line.name}" cannot exceed 99 on one bill.`);
+      }
+      cur.qty = nextQty;
+    } else {
+      merged.set(line.itemId, { ...line });
+    }
+  }
+
+  const mergedList = [...merged.values()];
+  if (mergedList.length > 100) {
+    throw new AppError("VALIDATION", "Bill cannot exceed 100 line items.");
+  }
+  const subtotalPaise = mergedList.reduce((acc, i) => acc + i.unitPaise * i.qty, 0);
+  const updated = await updateOpenBill(
+    {
+      restaurantId: params.restaurantId,
+      billId: existing.id,
+      expectedVersion: existing.version,
+      items: mergedList,
+      subtotalPaise,
+      tableLabel: params.tableLabel,
+    },
+    params.session,
+  );
+  if (!updated) {
+    throw new AppError("CONFLICT", "Table open bill was modified concurrently. Please retry.");
+  }
+  return updated;
 }

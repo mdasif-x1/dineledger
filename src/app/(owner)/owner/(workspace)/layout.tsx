@@ -9,6 +9,7 @@ export const dynamic = "force-dynamic";
 const OWNER_NAV = [
   { href: "/owner", label: "Overview" },
   { href: "/owner/menu", label: "Menu" },
+  { href: "/owner/tables", label: "Tables & QR" },
   { href: "/owner/customers", label: "Customers" },
   { href: "/owner/bills", label: "Bills & voids" },
   { href: "/owner/rewards", label: "Rewards" },

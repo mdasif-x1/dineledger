@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
 import { payBill, payBillSchema } from "@/modules/billing";
+import { ensureOrderingBillPaidHookRegistered } from "@/modules/ordering";
 import { AppError } from "@/platform/errors";
 import { withGuard } from "@/platform/guard";
 import { requireIdempotencyKey } from "@/platform/idempotency";
 import { loadSessionFromRequest } from "@/platform/session";
+
+ensureOrderingBillPaidHookRegistered();
 
 export const POST = withGuard(
   {

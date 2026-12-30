@@ -257,6 +257,26 @@ export async function attachCustomerToPaidBillAtomic(
   return doc ? toBillRecord(doc) : null;
 }
 
+export async function findOpenBillByTableLabel(
+  restaurantId: string,
+  tableLabel: string,
+  session?: mongoose.ClientSession,
+): Promise<BillRecord | null> {
+  await connectDb();
+  const doc = await getBillModel()
+    .findOne(
+      {
+        restaurantId: new mongoose.Types.ObjectId(restaurantId),
+        status: "open",
+        tableLabel,
+      },
+      null,
+      { sort: { _id: -1 }, ...(session ? { session } : {}) },
+    )
+    .lean<LeanBill | null>();
+  return doc ? toBillRecord(doc) : null;
+}
+
 export async function markBillVoidedAtomic(
   params: {
     restaurantId: string;

@@ -6,6 +6,7 @@ export const dynamic = "force-dynamic";
 
 const STAFF_NAV = [
   { href: "/staff", label: "New bill" },
+  { href: "/staff/orders", label: "QR orders" },
   { href: "/staff/bills", label: "Open bills" },
   { href: "/staff/lookup", label: "Lookup" },
   { href: "/staff/today", label: "Today" },

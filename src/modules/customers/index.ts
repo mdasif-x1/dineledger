@@ -5,6 +5,7 @@ export {
   createCustomerLogin,
   findCustomerByAuthUserId,
   findCustomerById,
+  hasCustomerPaidSince,
   listCustomersPaginated,
   lookupCustomerForCounter,
   provisionCustomerLoginPostCommit,

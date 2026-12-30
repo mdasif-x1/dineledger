@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import mongoose from "mongoose";
 import { getBusinessDate } from "@/lib/time";
 import { syncBillingIndexes } from "@/modules/billing";
@@ -6,6 +7,8 @@ import { syncCustomerIndexes } from "@/modules/customers";
 import { getCustomerModel } from "@/modules/customers/model";
 import { findActiveCampaign, syncLoyaltyIndexes, updateCampaignRules } from "@/modules/loyalty";
 import { getMenuCategoryModel, getMenuItemModel } from "@/modules/menu/model";
+import { syncOrderingIndexes } from "@/modules/ordering";
+import { getTableModel } from "@/modules/ordering/model";
 import { createRestaurant, getRestaurantByDomain, syncRestaurantIndexes } from "@/modules/restaurant";
 import { getRestaurantModel } from "@/modules/restaurant/model";
 import { ensureAuthCollections, buildStaffUsername } from "@/platform/auth";
@@ -27,6 +30,7 @@ async function main() {
     syncCustomerIndexes(),
     syncBillingIndexes(),
     syncLoyaltyIndexes(),
+    syncOrderingIndexes(),
     getMenuCategoryModel().syncIndexes(),
     getMenuItemModel().syncIndexes(),
   ]);
@@ -543,6 +547,23 @@ async function main() {
         mustChangeSecret: false,
       });
       logger.info({ phone: staffPhone }, "created demo staff account");
+    }
+  }
+
+  if (process.env.APP_ENV !== "production") {
+    const existingTables = await getTableModel().countDocuments({ restaurantId: rid });
+    if (existingTables === 0) {
+      await getTableModel().insertMany(
+        [1, 2, 3, 4].map((num) => ({
+          restaurantId: rid,
+          label: `T${num}`,
+          qrTokenHash: crypto
+            .createHash("sha256")
+            .update(`tamra-demo-table-${num}`)
+            .digest("hex"),
+          active: true,
+        })),
+      );
     }
   }
 

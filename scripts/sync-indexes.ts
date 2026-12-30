@@ -2,6 +2,7 @@ import { syncBillingIndexes } from "@/modules/billing";
 import { syncCustomerIndexes } from "@/modules/customers";
 import { syncLoyaltyIndexes } from "@/modules/loyalty";
 import { syncMenuIndexes } from "@/modules/menu";
+import { syncOrderingIndexes } from "@/modules/ordering";
 import { syncRestaurantIndexes } from "@/modules/restaurant";
 import { syncAuditIndexes } from "@/platform/audit";
 import { ensureAuthCollections } from "@/platform/auth";
@@ -23,6 +24,7 @@ async function main() {
     syncMenuIndexes(),
     syncBillingIndexes(),
     syncLoyaltyIndexes(),
+    syncOrderingIndexes(),
     syncPlatformIndexes(),
   ]);
   logger.info("sync-indexes complete");

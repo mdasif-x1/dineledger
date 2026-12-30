@@ -35,6 +35,16 @@ export {
   upsertCustomer,
 };
 
+export async function hasCustomerPaidSince(
+  restaurantId: string,
+  phoneE164: string,
+  since: Date,
+): Promise<boolean> {
+  const customer = await findCustomerByPhone(restaurantId, phoneE164);
+  if (!customer?.lastPaidAt) return false;
+  return new Date(customer.lastPaidAt).getTime() >= since.getTime();
+}
+
 /** Staff lookup returns only name, hasLogin, locked flag (loyalty fields merged in T7). */
 export async function lookupCustomerForCounter(restaurantId: string, rawPhone: string) {
   const normalized = normalizeIndianPhone(rawPhone);

@@ -71,6 +71,16 @@ export const ROUTE_REGISTRY: RouteRegistryEntry[] = [
   { method: "GET", path: "/exports/bills.csv", access: "tenant", roles: ["owner"], isolationTestFile: "tests/integration/reports-exports.test.ts" },
   { method: "GET", path: "/exports/daily.csv", access: "tenant", roles: ["owner"], isolationTestFile: "tests/integration/reports-exports.test.ts" },
   { method: "GET", path: "/exports/customers.csv", access: "tenant", roles: ["owner"], isolationTestFile: "tests/integration/reports-exports.test.ts" },
+  // T10 (Stage 2): QR Table Ordering
+  { method: "GET", path: "/tables", access: "tenant", roles: ["staff", "owner"], isolationTestFile: "tests/integration/ordering.test.ts" },
+  { method: "POST", path: "/tables", access: "tenant", roles: ["owner"], isolationTestFile: "tests/integration/ordering.test.ts" },
+  { method: "PATCH", path: "/tables/[id]", access: "tenant", roles: ["owner"], isolationTestFile: "tests/integration/ordering.test.ts" },
+  { method: "GET", path: "/orders/session", access: "public", roles: [], isolationTestFile: "tests/integration/ordering.test.ts" },
+  { method: "GET", path: "/orders", access: "tenant", roles: ["staff", "owner"], isolationTestFile: "tests/integration/ordering.test.ts" },
+  { method: "POST", path: "/orders", access: "public", roles: [], isolationTestFile: "tests/integration/ordering.test.ts" },
+  { method: "GET", path: "/orders/mine", access: "public", roles: [], isolationTestFile: "tests/integration/ordering.test.ts" },
+  { method: "POST", path: "/orders/[id]/cancel", access: "public", roles: [], isolationTestFile: "tests/integration/ordering.test.ts" },
+  { method: "PATCH", path: "/orders/[id]", access: "tenant", roles: ["staff", "owner"], isolationTestFile: "tests/integration/ordering.test.ts" },
 ];
 
 export function registerRoute(entry: RouteRegistryEntry): void {
