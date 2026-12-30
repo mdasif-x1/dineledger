@@ -12,7 +12,7 @@ export interface SiteSettingsData {
   sections: { offers: boolean; categories: boolean; featured: boolean; story: boolean; gallery: boolean };
   content: { story: string; address: string; mapUrl: string; phone: string; whatsapp: string };
   hours: Array<{ day: number; open: string; close: string; closed?: boolean }>;
-  offers: Array<{ title: string; text: string; startsOn?: string; endsOn?: string }>;
+  offers: Array<{ title: string; text: string; image?: string; startsOn?: string; endsOn?: string }>;
   reviewUrl: string;
 }
 
@@ -59,6 +59,7 @@ export function OwnerSiteClient({ initial }: { initial: SiteSettingsData }) {
         offers: form.offers.map((o) => ({
           title: o.title,
           text: o.text,
+          ...(o.image?.trim() ? { image: o.image.trim() } : {}),
           ...(o.startsOn ? { startsOn: o.startsOn } : {}),
           ...(o.endsOn ? { endsOn: o.endsOn } : {}),
         })),
@@ -395,6 +396,17 @@ export function OwnerSiteClient({ initial }: { initial: SiteSettingsData }) {
                   Remove
                 </button>
               </div>
+              <input
+                value={offer.image ?? ""}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    offers: form.offers.map((o, i) => (i === idx ? { ...o, image: e.target.value } : o)),
+                  })
+                }
+                placeholder="Optional offer image publicId (e.g. demo:drinks-desserts)"
+                className="min-h-10 rounded border border-[#CBD5E1] px-2.5 text-xs font-mono sm:col-span-2"
+              />
             </div>
           ))}
         </div>

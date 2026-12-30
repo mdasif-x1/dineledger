@@ -96,8 +96,16 @@ test.describe("Full-role E2E walkthrough", () => {
     await expect(page.getByText(/Phone capture rate/i)).toBeVisible();
     await page.screenshot({ path: ".screenshots/owner-overview-1600x900.png", fullPage: true });
 
-    // Owner menu -> Bulk paste preview with missing diet picker
+    // Owner menu -> Featured toggle & Bulk paste preview with missing diet picker
     await page.goto(`${BASE}/owner/menu`, { waitUntil: "load" });
+    const firstFeaturedBtn = page.getByRole("button", { name: /^(Featured|Standard)$/ }).first();
+    const beforeFeatured = await firstFeaturedBtn.textContent();
+    await firstFeaturedBtn.click();
+    await expect(firstFeaturedBtn).toHaveText(beforeFeatured === "Featured" ? "Standard" : "Featured");
+    // Restore original featured state
+    await firstFeaturedBtn.click();
+    await expect(firstFeaturedBtn).toHaveText(beforeFeatured!);
+
     await page.getByRole("button", { name: "Bulk paste" }).click();
     await page.getByPlaceholder(/Paneer Tikka/i).fill(`Small Plates, ${uniqueDish}, 295`);
     await page.getByRole("button", { name: "Preview rows" }).click();
@@ -105,18 +113,36 @@ test.describe("Full-role E2E walkthrough", () => {
     await page.screenshot({ path: ".screenshots/owner-bulk-preview-1600x900.png", fullPage: false });
     await expect(page.getByRole("button", { name: /Save all/i })).toBeDisabled();
 
+    // Check /owner/site live WCAG contrast badge
+    await page.goto(`${BASE}/owner/site`, { waitUntil: "load" });
+    await expect(page.getByText(/WCAG 2\.2 AA Contrast: Pass/i)).toBeVisible();
+    const primaryColorInput = page.getByLabel(/Primary colour/i);
+    const savedPrimary = await primaryColorInput.inputValue();
+    await primaryColorInput.fill("#FFFFFF");
+    await expect(page.getByText(/Contrast Check Failed/i)).toBeVisible();
+    await primaryColorInput.fill(savedPrimary);
+    await expect(page.getByText(/WCAG 2\.2 AA Contrast: Pass/i)).toBeVisible();
+
     // Check remaining owner sub-pages load cleanly
     for (const path of [
       "/owner/customers",
       "/owner/bills",
       "/owner/rewards",
       "/owner/staff",
-      "/owner/site",
       "/owner/audit",
       "/owner/exports",
     ]) {
       await page.goto(`${BASE}${path}`, { waitUntil: "load" });
       await expect(page.locator("h1")).toBeVisible();
     }
+
+    // Verify security headers on public page response (use 127.0.0.1 + Host header on Windows)
+    const parsedBase = new URL(BASE);
+    const homeRes = await page.request.get(`http://127.0.0.1:${parsedBase.port || "3000"}/`, {
+      headers: { host: parsedBase.host },
+    });
+    expect(homeRes.headers()["x-content-type-options"]).toBe("nosniff");
+    expect(homeRes.headers()["referrer-policy"]).toBeTruthy();
+    expect(homeRes.headers()["content-security-policy"]).toContain("default-src 'self'");
   });
 });

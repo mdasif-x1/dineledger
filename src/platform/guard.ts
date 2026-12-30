@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { z } from "zod";
 import { getEnv } from "./env";
 import { AppError, toErrorResponse } from "./errors";
+import { reportErrorToSentry } from "./sentry";
 import { logger } from "./logger";
 import { enforceRateLimit, getClientIp, type RateLimitRule } from "./ratelimit";
 import type { AppRole } from "./routeRegistry";
@@ -132,6 +133,9 @@ function attachStandardHeaders(response: Response, requestId: string, cacheContr
 }
 
 function errorToNextResponse(err: unknown, requestId: string): NextResponse {
+  if (!(err instanceof AppError)) {
+    reportErrorToSentry(err, { requestId });
+  }
   const mapped = toErrorResponse(err, requestId);
   const res = NextResponse.json(mapped.body, {
     status: mapped.status,

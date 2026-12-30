@@ -111,6 +111,8 @@ export function OwnerMenuClient(props: {
   const [itemDesc, setItemDesc] = useState("");
   const [priceEditId, setPriceEditId] = useState<string | null>(null);
   const [priceDraft, setPriceDraft] = useState("");
+  const [photoEditId, setPhotoEditId] = useState<string | null>(null);
+  const [photoDraft, setPhotoDraft] = useState("");
 
   // Bulk paste state
   const [bulkText, setBulkText] = useState("");
@@ -233,6 +235,25 @@ export function OwnerMenuClient(props: {
     setItems((prev) => prev.map((x) => (x.id === item.id ? { ...x, pricePaise: paise } : x)));
     setPriceEditId(null);
     setSuccess(`Updated price for "${item.name}".`);
+  }
+
+  async function saveDishPhoto(item: OwnerMenuItem, clear = false) {
+    setError(null);
+    const trimmed = photoDraft.trim();
+    if (!clear && trimmed.length < 5) {
+      return setError({ message: "Enter a valid Cloudinary/demo publicId (min 5 chars)." });
+    }
+    const image = clear
+      ? null
+      : { publicId: trimmed, width: 960, height: 960, bytes: 80_000, alt: item.name };
+    const res = await apiRequest(`/api/v1/menu/items/${item.id}`, {
+      method: "PATCH",
+      body: { image },
+    });
+    if (!res.ok) return setError({ message: res.error.message, requestId: res.error.requestId });
+    setPhotoEditId(null);
+    setPhotoDraft("");
+    setSuccess(clear ? `Cleared photo for "${item.name}".` : `Updated photo for "${item.name}".`);
   }
 
   async function archiveItem(item: OwnerMenuItem) {
@@ -492,6 +513,43 @@ export function OwnerMenuClient(props: {
                   >
                     {item.featured ? "Featured" : "Standard"}
                   </button>
+
+                  {/* Dish photo attach / clear */}
+                  {photoEditId === item.id ? (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <input
+                        value={photoDraft}
+                        onChange={(e) => setPhotoDraft(e.target.value)}
+                        placeholder="publicId (e.g. demo:paneer-tikka)"
+                        className="min-h-10 w-44 rounded-lg border border-[#CBD5E1] px-2 text-xs font-mono"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => saveDishPhoto(item, false)}
+                        className="min-h-10 rounded-lg bg-[#0F172A] px-2.5 text-xs font-medium text-white"
+                      >
+                        Save photo
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => saveDishPhoto(item, true)}
+                        className="min-h-10 rounded-lg border border-[#CBD5E1] px-2 text-xs"
+                      >
+                        Clear
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPhotoEditId(item.id);
+                        setPhotoDraft("");
+                      }}
+                      className="min-h-10 rounded-lg border border-[#CBD5E1] px-2.5 text-xs font-medium text-[#334155]"
+                    >
+                      Photo
+                    </button>
+                  )}
 
                   {/* Two-tap availability switch */}
                   <button
