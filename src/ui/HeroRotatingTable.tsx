@@ -66,19 +66,13 @@ export function HeroRotatingTable({
     >
       <div className="mx-auto max-w-6xl px-4 pt-8 pb-10 sm:px-6 lg:py-14">
         <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-10">
-          {/* Left column: eyebrow, 2-line WHITE+GOLD title, description, price+CTA, slider */}
+          {/* Left column: counter, 2-line WHITE+GOLD title, description, price+CTA, slider */}
           <div className="relative z-10 min-w-0">
-            <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e2e8f0]/80">
+            <div className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.2em] text-[#fbbf24]">
               <span className="inline-block h-px w-6 bg-[#fbbf24]" aria-hidden="true" />
-              <span>{restaurantName}</span>
-            </div>
-
-            <div className="mt-4 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.18em] text-[#fbbf24]">
               <span className="tabular-nums">
                 {String(activeIndex + 1).padStart(2, "0")} / {String(Math.max(1, count)).padStart(2, "0")}
               </span>
-              <span className="inline-block h-px w-6 bg-white/30" aria-hidden="true" />
-              <span className="text-white/80">Signature Selection</span>
             </div>
 
             <h1 className="font-display mt-2 h-[108px] sm:h-[132px] lg:h-[154px] text-[clamp(44px,6.5vw,76px)] uppercase leading-[0.94] tracking-tight overflow-hidden">
@@ -140,9 +134,6 @@ export function HeroRotatingTable({
                     &rarr;
                   </button>
                 </div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/60">
-                  Tap a dish or arrow to rotate the table
-                </p>
               </div>
             )}
           </div>

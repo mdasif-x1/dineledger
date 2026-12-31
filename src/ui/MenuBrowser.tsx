@@ -557,30 +557,30 @@ export function MenuBrowser(props: {
           );
         })()
       ) : (
-        <div className="mt-8 space-y-10">
+        <div className="mt-8 space-y-8">
           {filtered.map((cat) => (
             <section
               key={cat.id}
               id={`cat-${cat.id}`}
               aria-labelledby={`cat-heading-${cat.id}`}
-              className="double-frame scroll-mt-32 menu-section-cv rounded-[16px] bg-[var(--color-surface)] p-5 sm:p-7"
+              className="scroll-mt-32 menu-section-cv overflow-hidden rounded-3xl border border-[#e5dccb] bg-[#faf6ec] shadow-[0_16px_44px_rgba(36,11,11,0.1)]"
             >
-              <div className="flex items-baseline justify-between gap-2 pb-3 border-b border-[var(--color-border)]">
+              <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-[#4a1815] via-[#3a1212] to-[#240b0b] px-6 py-4 text-white">
                 <h2
                   id={`cat-heading-${cat.id}`}
-                  className="font-display text-2xl sm:text-3xl font-semibold text-[var(--color-primary)]"
+                  className="font-display text-2xl sm:text-3xl uppercase text-white"
                 >
                   {cat.name}
                 </h2>
-                <span className="text-xs font-medium text-[var(--color-muted)] tabular-nums">
+                <span className="rounded-full border border-[#fbbf24]/40 bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#fbbf24] tabular-nums">
                   {cat.items.length} item{cat.items.length === 1 ? "" : "s"}
                 </span>
               </div>
-              <ul className="divide-y divide-[var(--color-border)]">
+              <ul className="divide-y divide-[#efe6d5] px-5 sm:px-7">
                 {cat.items.map((item) => {
                   const qty = cart[item.id] ?? 0;
                   return (
-                    <li key={item.id} id={`item-${item.id}`} className="scroll-mt-32 py-4 flex gap-4 items-start">
+                    <li key={item.id} id={`item-${item.id}`} className="scroll-mt-32 py-5 flex gap-4 items-start">
                       {item.imgSrc && (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
@@ -591,7 +591,7 @@ export function MenuBrowser(props: {
                           width={88}
                           height={88}
                           loading="lazy"
-                          className="h-18 w-18 sm:h-20 sm:w-20 rounded-full object-cover shrink-0 bg-[#faf6ef] border-2 border-[#e2e8f0] shadow-xs"
+                          className="h-18 w-18 sm:h-20 sm:w-20 rounded-full object-cover shrink-0 bg-[#f7f1e3] border-2 border-[#e5dccb] shadow-sm"
                         />
                       )}
                       <div className="min-w-0 flex-1">
@@ -600,17 +600,17 @@ export function MenuBrowser(props: {
                             <span className="mt-1 shrink-0">
                               <DietBadgeClient diet={item.diet} />
                             </span>
-                            <h3 className="font-display text-xl sm:text-2xl uppercase text-[#991b1b] leading-tight">
+                            <h3 className="font-display text-xl sm:text-2xl uppercase text-[#4a1815] leading-tight">
                               {item.name}
                             </h3>
                           </div>
-                          <span className="menu-leader" aria-hidden="true" />
-                          <span className="tabular-nums text-base font-semibold text-[var(--color-primary)] shrink-0">
+                          <span className="flex-1 border-b border-dotted border-[#d6c7b2] hidden sm:block" aria-hidden="true" />
+                          <span className="tabular-nums text-base font-bold text-[#7f1d1d] shrink-0">
                             {item.priceFormatted}
                           </span>
                         </div>
                         {item.description && (
-                          <p className="mt-1 text-sm text-[var(--color-muted)] leading-relaxed max-w-[65ch]">
+                          <p className="mt-1 text-sm text-[#64748b] leading-relaxed max-w-[65ch]">
                             {item.description}
                           </p>
                         )}
