@@ -24,13 +24,13 @@ export function SiteHeaderNav({
   useEffect(() => {
     const onPopState = () => {
       isPopStateRef.current = true;
+      setMobileOpen(false);
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
   useEffect(() => {
-    setMobileOpen(false);
     if (prevPathRef.current !== pathname) {
       prevPathRef.current = pathname;
       if (isPopStateRef.current) {
