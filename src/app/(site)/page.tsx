@@ -156,22 +156,30 @@ export default async function HomePage() {
                 House of flavour &amp; craft
               </p>
 
-              <h2 className="font-display mt-1.5 text-[clamp(52px,5.4vw,76px)] font-semibold leading-[1.01] text-[var(--color-band-ink)]">
-                {restaurant.name}
+              <h2 className="font-display mt-2 text-[clamp(56px,6vw,84px)] uppercase leading-[0.94] tracking-tight text-white">
+                <span className="block">{restaurant.name}</span>
+                <span className="block text-[#fbbf24]">
+                  {heroDish ? heroDish.name : "Signature Table"}
+                </span>
               </h2>
 
               {restaurant.tagline && (
-                <p className="mt-4 max-w-[46ch] text-lg leading-relaxed text-[var(--color-band-muted)]">
+                <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-[#e2e8f0]">
                   {restaurant.tagline}
                 </p>
               )}
 
-              <div className="mt-7 flex flex-wrap items-center gap-3">
+              <div className="mt-7 flex flex-wrap items-center gap-4">
+                {heroDish && (
+                  <span className="font-display text-3xl text-white tabular-nums">
+                    {formatInr(heroDish.pricePaise)}
+                  </span>
+                )}
                 <Link
                   href="/menu"
-                  className="cta-sheen press-control inline-flex min-h-12 items-center rounded-full bg-[var(--color-accent)] px-7 text-sm font-semibold text-[var(--color-accent-contrast)]"
+                  className="press-control inline-flex min-h-11 items-center rounded-full bg-white px-6 text-xs font-bold uppercase tracking-wider text-[#0f172a] shadow-lg hover:bg-[#fbbf24]"
                 >
-                  Explore menu
+                  View the menu &rarr;
                 </Link>
               </div>
 
