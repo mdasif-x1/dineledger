@@ -23,17 +23,14 @@ export default async function VisitPage() {
 
   return (
     <div>
-      <section className="hero-band border-b border-[var(--color-band-line)] py-10 sm:py-12">
+      <section className="bg-gradient-to-br from-[#881337] via-[#7f1d1d] to-[#581c1c] py-12 sm:py-16 text-white">
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-          <p className="chapter-label text-[var(--color-accent)]">Hospitality</p>
-          <h1 className="font-display mt-1.5 text-[clamp(32px,6vw,54px)] font-semibold text-[var(--color-band-ink)]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#fbbf24]">Hospitality</p>
+          <h1 className="font-display mt-1.5 text-[clamp(44px,8vw,72px)] uppercase leading-[0.95] text-white">
             Visit {restaurant.name}
           </h1>
-          <div className="rule-diamond rule-diamond-dark mx-auto mt-3 max-w-xs" aria-hidden="true">
-            <span className="rule-diamond-mark" />
-          </div>
-          <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-[var(--color-band-line)] bg-white/5 px-3.5 py-1.5 text-xs font-medium text-[var(--color-band-ink)]">
-            <ClockIcon className="h-3.5 w-3.5 text-[var(--color-accent)]" />
+          <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-black/30 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-white">
+            <ClockIcon className="h-3.5 w-3.5 text-[#fbbf24]" />
             <span>{openStatus.label}</span>
           </p>
         </div>

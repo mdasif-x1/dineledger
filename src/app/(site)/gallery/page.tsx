@@ -15,16 +15,13 @@ export default async function GalleryPage() {
 
   return (
     <div>
-      <section className="hero-band border-b border-[var(--color-band-line)] py-10 sm:py-12">
+      <section className="bg-gradient-to-b from-[#faf6ef] to-white border-b border-[#e2e8f0] py-10 sm:py-14">
         <div className="mx-auto max-w-6xl px-4 text-center sm:px-6">
-          <p className="chapter-label text-[var(--color-accent)]">{restaurant.name}</p>
-          <h1 className="font-display mt-1.5 text-[clamp(32px,6vw,54px)] font-semibold text-[var(--color-band-ink)]">
-            Gallery
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#991b1b]">{restaurant.name}</p>
+          <h1 className="font-display mt-1 text-[clamp(44px,8vw,72px)] uppercase leading-[0.95] text-[#7f1d1d]">
+            Dining at {restaurant.name}
           </h1>
-          <div className="rule-diamond rule-diamond-dark mx-auto mt-3 max-w-xs" aria-hidden="true">
-            <span className="rule-diamond-mark" />
-          </div>
-          <p className="mx-auto mt-3 max-w-md text-sm text-[var(--color-band-muted)]">
+          <p className="mx-auto mt-3 max-w-md text-sm text-[#475569]">
             Plates, copperware, and moments from {restaurant.name}.
           </p>
         </div>

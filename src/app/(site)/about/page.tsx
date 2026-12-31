@@ -15,17 +15,14 @@ export default async function AboutPage() {
 
   return (
     <div>
-      <section className="hero-band border-b border-[var(--color-band-line)] py-10 sm:py-12">
+      <section className="bg-gradient-to-br from-[#2d0f0f] via-[#4a1815] to-[#1e1b18] py-12 sm:py-16 text-white">
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-          <p className="chapter-label text-[var(--color-accent)]">Our Craft</p>
-          <h1 className="font-display mt-1.5 text-[clamp(32px,6vw,54px)] font-semibold text-[var(--color-band-ink)]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#fbbf24]">Our Craft</p>
+          <h1 className="font-display mt-1.5 text-[clamp(44px,8vw,72px)] uppercase leading-[0.95] text-white">
             {restaurant.content.storyTitle || `About ${restaurant.name}`}
           </h1>
-          <div className="rule-diamond rule-diamond-dark mx-auto mt-3 max-w-xs" aria-hidden="true">
-            <span className="rule-diamond-mark" />
-          </div>
           {restaurant.tagline && (
-            <p className="mx-auto mt-3 max-w-lg text-base text-[var(--color-band-muted)]">
+            <p className="mx-auto mt-3 max-w-lg text-base text-[#e2e8f0]">
               {restaurant.tagline}
             </p>
           )}
