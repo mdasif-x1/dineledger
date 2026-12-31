@@ -45,7 +45,20 @@ export function SiteHeaderNav({
 
   const handleSamePageClick = (href: string) => {
     setMobileOpen(false);
-    if (pathname === href && !href.includes("#")) {
+    const hashIdx = href.indexOf("#");
+    if (hashIdx !== -1) {
+      const targetPath = href.slice(0, hashIdx) || "/";
+      const targetId = href.slice(hashIdx + 1);
+      if (pathname === targetPath) {
+        const el = document.getElementById(targetId);
+        if (el) {
+          const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          el.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "start" });
+        }
+      }
+      return;
+    }
+    if (pathname === href) {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       window.scrollTo({ top: 0, left: 0, behavior: reduced ? "instant" : "smooth" });
     }
@@ -64,11 +77,15 @@ export function SiteHeaderNav({
     { href: "/", label: "Home" },
     { href: "/menu", label: "Menu" },
     ...(showGalleryLink ? [{ href: "/gallery", label: "Gallery" }] : []),
-    { href: "/about", label: "Kitchen" },
+    { href: "/#kitchen", label: "Kitchen" },
   ];
 
   const isActive = useCallback(
-    (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href)),
+    (href: string) => {
+      if (href === "/") return pathname === "/";
+      if (href.startsWith("/#")) return false;
+      return pathname.startsWith(href);
+    },
     [pathname],
   );
 

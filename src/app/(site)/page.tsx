@@ -144,8 +144,9 @@ export default async function HomePage() {
       {/* 3. The Kitchen & Category Cards (03-kitchen.png dark banner + overlapping white cards) */}
       {showCategories && (
         <section
+          id="kitchen"
           aria-labelledby="categories-heading"
-          className="bg-[#faf6ef] pb-14 sm:pb-20"
+          className="scroll-mt-[72px] bg-[#faf6ef] pb-14 sm:pb-20"
         >
           <div className="bg-gradient-to-br from-[#2d0f0f] via-[#4a1815] to-[#1e1b18] pt-12 pb-24 text-white">
             <div className="mx-auto max-w-6xl px-4 sm:px-6">
