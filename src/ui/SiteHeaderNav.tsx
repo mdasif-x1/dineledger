@@ -119,13 +119,13 @@ export function SiteHeaderNav({
           onClick={() => handleSamePageClick("/")}
           className="font-display text-xl sm:text-2xl uppercase tracking-wide text-white leading-none truncate flex items-center gap-2 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#fbbf24] rounded-full"
         >
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#fbbf24]/60 bg-[#fbbf24]/15 text-[#fbbf24] shrink-0" aria-hidden="true">
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M4 16h16" />
-              <path d="M6 16a6 6 0 0 1 12 0" />
-              <path d="M12 7v3" />
-              <circle cx="12" cy="6" r="1" fill="currentColor" />
-              <path d="M3 19h18" />
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#fbbf24]/70 bg-gradient-to-b from-[#fbbf24]/20 to-[#fbbf24]/5 text-[#fbbf24] shadow-[inset_0_1px_4px_rgba(251,191,36,0.25)] shrink-0" aria-hidden="true">
+            <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              {/* Nawabi Mehrab Arch & Royal Handi */}
+              <path d="M5 19V11c0-3.5 3.2-5.5 7-8 3.8 2.5 7 4.5 7 8v8" />
+              <path d="M8.5 14.5h7a3.5 3.5 0 0 1-7 0Z" fill="currentColor" fillOpacity="0.22" />
+              <path d="M7.5 14.5h9" />
+              <path d="M10 11.5c0-1 .8-1.5.5-2.5M14 11.5c0-1 .8-1.5.5-2.5" />
             </svg>
           </span>
           {restaurantName}
