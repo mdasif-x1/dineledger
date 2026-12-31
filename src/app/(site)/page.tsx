@@ -88,7 +88,7 @@ export default async function HomePage() {
                 return (
                   <article
                     key={offer.id}
-                    className="relative flex flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-[#7f1d1d] via-[#991b1b] to-[#4a1815] p-6 sm:p-8 text-white ring-1 ring-[#fbbf24]/35 shadow-[0_18px_45px_rgba(127,29,29,0.24)] sm:flex-row sm:items-center gap-6"
+                    className="relative flex flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-[#4a1815] via-[#3a1212] to-[#240b0b] p-6 sm:p-8 text-white ring-1 ring-[#fbbf24]/40 shadow-[0_18px_45px_rgba(36,11,11,0.28)] sm:flex-row sm:items-center gap-6"
                   >
                     <div className="min-w-0 flex-1">
                       <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#fbbf24]">
@@ -467,7 +467,7 @@ export default async function HomePage() {
       {/* 7. Visit & Hours: Crimson Rounded Card (09-every-night-has-a-mood.png) */}
       <section aria-labelledby="visit-heading" className="bg-[#faf6ef] py-12 sm:py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="rounded-3xl bg-gradient-to-br from-[#881337] via-[#7f1d1d] to-[#581c1c] p-6 sm:p-10 text-white shadow-[0_20px_50px_rgba(127,29,29,0.28)]">
+          <div className="rounded-3xl bg-gradient-to-br from-[#4a1815] via-[#3a1212] to-[#240b0b] p-6 sm:p-10 text-white ring-1 ring-[#fbbf24]/35 shadow-[0_20px_50px_rgba(36,11,11,0.3)]">
             <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#fbbf24]">

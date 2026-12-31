@@ -71,6 +71,8 @@ export function MenuBrowser(props: {
   const [rawQuery, setRawQuery] = useState("");
   const [query, setQuery] = useState("");
   const [dietFilter, setDietFilter] = useState<"all" | DietType>("all");
+  const [viewMode, setViewMode] = useState<"book" | "list">("book");
+  const [chapterIdx, setChapterIdx] = useState(0);
 
   // Stage 2 QR ordering state (only active when tableSession exists)
   const [tableSession, setTableSession] = useState<TableSessionBanner | null>(
@@ -322,6 +324,26 @@ export function MenuBrowser(props: {
               </button>
             );
           })}
+          <div className="inline-flex rounded-full border border-[#cbd5e1] bg-white p-1">
+            <button
+              type="button"
+              onClick={() => setViewMode("book")}
+              className={`min-h-10 rounded-full px-3.5 text-xs font-bold uppercase tracking-wider transition ${
+                viewMode === "book" ? "bg-[#4a1815] text-[#fbbf24]" : "text-[#475569] hover:text-[#0f172a]"
+              }`}
+            >
+              Book
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("list")}
+              className={`min-h-10 rounded-full px-3.5 text-xs font-bold uppercase tracking-wider transition ${
+                viewMode === "list" ? "bg-[#4a1815] text-[#fbbf24]" : "text-[#475569] hover:text-[#0f172a]"
+              }`}
+            >
+              List
+            </button>
+          </div>
         </div>
       </div>
 
@@ -366,6 +388,174 @@ export function MenuBrowser(props: {
             Show full menu
           </button>
         </div>
+      ) : viewMode === "book" && !query ? (
+        (() => {
+          const safeIdx = Math.min(chapterIdx, Math.max(0, filtered.length - 1));
+          const activeCat = filtered[safeIdx]!;
+          return (
+            <div className="mt-8">
+              <div className="grid overflow-hidden rounded-3xl border border-[#e5dccb] bg-[#f7f1e3] shadow-[0_24px_60px_rgba(36,11,11,0.14)] md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+                {/* Left page: Chapter index */}
+                <div className="border-b md:border-b-0 md:border-r border-[#dfd3bc] md:shadow-[inset_-16px_0_28px_-18px_rgba(63,20,20,0.2)] p-6 sm:p-8 flex flex-col justify-between">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7f1d1d]">
+                      Chapters
+                    </p>
+                    <h2 className="font-display mt-1 text-3xl uppercase text-[#4a1815]">
+                      Menu Book
+                    </h2>
+                    <ul className="mt-5 divide-y divide-[#e5dccb] text-sm">
+                      {filtered.map((cat, idx) => {
+                        const isActive = idx === safeIdx;
+                        return (
+                          <li key={cat.id}>
+                            <button
+                              type="button"
+                              onClick={() => setChapterIdx(idx)}
+                              className={`flex w-full items-center justify-between py-2.5 text-left transition ${
+                                isActive
+                                  ? "font-bold text-[#7f1d1d]"
+                                  : "text-[#475569] hover:text-[#4a1815]"
+                              }`}
+                            >
+                              <span className="flex items-center gap-2">
+                                {isActive && (
+                                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#eab308]" />
+                                )}
+                                {cat.name}
+                              </span>
+                              <span className="tabular-nums text-xs font-bold text-[#7f1d1d]">
+                                {String(idx + 1).padStart(2, "0")}
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                  <p className="mt-6 text-[10px] font-bold uppercase tracking-[0.18em] text-[#94a3b8]">
+                    Page {String(safeIdx + 1).padStart(2, "0")}
+                  </p>
+                </div>
+
+                {/* Right page: Active chapter dishes */}
+                <div className="bg-[#faf6ec] p-6 sm:p-8 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-baseline justify-between gap-2 border-b border-[#e5dccb] pb-3">
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7f1d1d]">
+                          Chapter {String(safeIdx + 1).padStart(2, "0")}
+                        </p>
+                        <h3 className="font-display mt-0.5 text-3xl uppercase text-[#4a1815]">
+                          {activeCat.name}
+                        </h3>
+                      </div>
+                      <span className="text-xs text-[#64748b] tabular-nums">
+                        {activeCat.items.length} dishes
+                      </span>
+                    </div>
+
+                    <ul className="mt-4 divide-y divide-[#efe6d5]">
+                      {activeCat.items.map((item) => {
+                        const qty = cart[item.id] ?? 0;
+                        return (
+                          <li key={item.id} className="py-3.5 flex items-start gap-3">
+                            {item.imgSrc && (
+                              /* eslint-disable-next-line @next/next/no-img-element */
+                              <img
+                                src={item.imgSrc}
+                                srcSet={item.imgSrcSet ?? undefined}
+                                sizes="64px"
+                                alt={item.imgAlt}
+                                width={64}
+                                height={64}
+                                loading="lazy"
+                                className="h-14 w-14 rounded-full object-cover shrink-0 border border-[#e5dccb]"
+                              />
+                            )}
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-baseline gap-2">
+                                <span className="shrink-0">
+                                  <DietBadgeClient diet={item.diet} />
+                                </span>
+                                <span className="font-display text-lg uppercase text-[#4a1815] leading-tight">
+                                  {item.name}
+                                </span>
+                                <span className="flex-1 border-b border-dotted border-[#cbd5e1]" aria-hidden="true" />
+                                <span className="shrink-0 tabular-nums text-sm font-bold text-[#7f1d1d]">
+                                  {item.priceFormatted}
+                                </span>
+                              </div>
+                              {item.description && (
+                                <p className="mt-0.5 text-xs text-[#64748b] leading-relaxed">
+                                  {item.description}
+                                </p>
+                              )}
+                              {tableSession && (
+                                <div className="mt-2 flex items-center gap-2">
+                                  {qty === 0 ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => adjustQty(item.id, 1)}
+                                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#cbd5e1] bg-white text-sm font-bold text-[#4a1815] hover:border-[#7f1d1d]"
+                                    >
+                                      +
+                                    </button>
+                                  ) : (
+                                    <div className="inline-flex items-center rounded-full border border-[#7f1d1d] bg-white">
+                                      <button
+                                        type="button"
+                                        onClick={() => adjustQty(item.id, -1)}
+                                        className="h-8 w-8 text-sm font-bold text-[#7f1d1d]"
+                                      >
+                                        &minus;
+                                      </button>
+                                      <span className="px-2 text-xs font-bold tabular-nums">{qty}</span>
+                                      <button
+                                        type="button"
+                                        onClick={() => adjustQty(item.id, 1)}
+                                        className="h-8 w-8 text-sm font-bold text-[#7f1d1d]"
+                                      >
+                                        +
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+
+                  {/* Page turner bar */}
+                  {filtered.length > 1 && (
+                    <div className="mt-6 flex items-center justify-between gap-2 border-t border-[#e5dccb] pt-4">
+                      <button
+                        type="button"
+                        onClick={() => setChapterIdx((i) => (i - 1 + filtered.length) % filtered.length)}
+                        className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#4a1815] px-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#7f1d1d] transition"
+                      >
+                        &larr; Prev
+                      </button>
+                      <span className="text-xs font-semibold text-[#64748b] tabular-nums">
+                        {safeIdx + 1} / {filtered.length}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setChapterIdx((i) => (i + 1) % filtered.length)}
+                        className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#4a1815] px-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#7f1d1d] transition"
+                      >
+                        Next &rarr;
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })()
       ) : (
         <div className="mt-8 space-y-10">
           {filtered.map((cat) => (

@@ -1,12 +1,12 @@
 import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Bebas_Neue, Plus_Jakarta_Sans } from "next/font/google";
+import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import { getSiteContextOrNull, requireSiteContext } from "@/platform/siteContext";
 import { PhoneIcon } from "@/ui/SiteIcons";
 
-const siteDisplayFont = Bebas_Neue({
-  weight: "400",
+const siteDisplayFont = Cormorant_Garamond({
+  weight: ["600", "700"],
   subsets: ["latin"],
   variable: "--site-font-display",
   display: "swap",
@@ -59,7 +59,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
 
       {/* Floating pill navbar matching 01-hero-rotating-table.png */}
       <header className="sticky top-0 z-30 bg-[#3f1414]/95 backdrop-blur-md px-3 py-2.5 sm:px-6">
-        <div className="mx-auto flex h-13 max-w-6xl items-center justify-between gap-2 rounded-full border border-[#fbbf24]/55 bg-gradient-to-r from-[#7f1d1d] via-[#991b1b] to-[#7f1d1d] px-3 sm:px-5 text-white shadow-[0_8px_28px_rgba(0,0,0,0.28)]">
+        <div className="mx-auto flex h-13 max-w-6xl items-center justify-between gap-2 rounded-full border border-[#fbbf24]/50 bg-gradient-to-r from-[#3f1414] via-[#5c2415] to-[#3f1414] px-3 sm:px-5 text-white shadow-[0_8px_28px_rgba(0,0,0,0.32)]">
           <Link
             href="/"
             className="font-display text-xl sm:text-2xl uppercase tracking-wide text-white leading-none truncate flex items-center gap-2 shrink-0"
