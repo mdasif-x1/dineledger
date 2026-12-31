@@ -394,9 +394,9 @@ export function MenuBrowser(props: {
           const activeCat = filtered[safeIdx]!;
           return (
             <div className="mt-8">
-              <div className="grid overflow-hidden rounded-3xl border border-[#e5dccb] bg-[#f7f1e3] shadow-[0_24px_60px_rgba(36,11,11,0.14)] md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+              <div className="grid grid-cols-1 overflow-hidden rounded-3xl border border-[#e5dccb] bg-[#f7f1e3] shadow-[0_24px_60px_rgba(36,11,11,0.14)] md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
                 {/* Left page: Chapter index */}
-                <div className="border-b md:border-b-0 md:border-r border-[#dfd3bc] md:shadow-[inset_-16px_0_28px_-18px_rgba(63,20,20,0.2)] p-6 sm:p-8 flex flex-col justify-between">
+                <div className="min-w-0 border-b md:border-b-0 md:border-r border-[#dfd3bc] md:shadow-[inset_-16px_0_28px_-18px_rgba(63,20,20,0.2)] p-5 sm:p-8 flex flex-col justify-between">
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7f1d1d]">
                       Chapters
@@ -439,9 +439,9 @@ export function MenuBrowser(props: {
                 </div>
 
                 {/* Right page: Active chapter dishes */}
-                <div className="bg-[#faf6ec] p-6 sm:p-8 flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-baseline justify-between gap-2 border-b border-[#e5dccb] pb-3">
+                <div className="min-w-0 h-[520px] md:h-[600px] overflow-hidden bg-[#faf6ec] p-5 sm:p-8 flex flex-col justify-between">
+                  <div className="min-h-0 flex-1 flex flex-col">
+                    <div className="flex items-baseline justify-between gap-2 border-b border-[#e5dccb] pb-3 shrink-0">
                       <div className="min-w-0 flex-1">
                         <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7f1d1d]">
                           Chapter {String(safeIdx + 1).padStart(2, "0")}
@@ -455,7 +455,7 @@ export function MenuBrowser(props: {
                       </span>
                     </div>
 
-                    <ul className="mt-4 h-[400px] sm:h-[440px] overflow-y-auto pr-1 divide-y divide-[#efe6d5]">
+                    <ul className="mt-4 min-h-0 flex-1 overflow-y-auto pr-1 divide-y divide-[#efe6d5]">
                       {activeCat.items.map((item) => {
                         const qty = cart[item.id] ?? 0;
                         return (
