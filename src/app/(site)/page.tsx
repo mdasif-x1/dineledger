@@ -197,11 +197,12 @@ export default async function HomePage() {
               )}
             </div>
 
-            <div className="hero-rise-delay mx-auto w-full min-w-0">
-              <div className="arch-frame w-full max-w-full overflow-hidden">
-                <div className="arch-frame-inner bg-[var(--color-band-deep)]">
+            <div className="hero-rise-delay mx-auto w-full min-w-0 flex justify-center">
+              <div className="relative aspect-square w-full max-w-[440px] rounded-full border-[10px] border-[#3f1414] bg-[#efe5d5] p-6 shadow-2xl flex items-center justify-center overflow-hidden">
+                <div className="absolute inset-4 rounded-full border border-[#d6c7b2]" aria-hidden="true" />
+                <div className="relative z-10 aspect-square w-[78%] overflow-hidden rounded-full border-4 border-white shadow-xl bg-[var(--color-band-deep)]">
                   {heroImage ? (
-                    <div className="aspect-[4/4] w-full overflow-hidden">
+                    <>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={heroImage.src}
@@ -218,7 +219,7 @@ export default async function HomePage() {
                         fetchPriority="high"
                         className="h-full w-full object-cover"
                       />
-                    </div>
+                    </>
                   ) : (
                     <div className="flex aspect-[4/4] w-full flex-col items-center justify-center p-8 text-center">
                       <span className="chapter-label text-[var(--color-accent)]">Signature plate</span>
@@ -254,8 +255,25 @@ export default async function HomePage() {
               </div>
             </div>
           </div>
+        </div>
 
-          {/* Native CSS scroll-snap tasting strip on dark band (up to 6 signature dishes) */}
+        {/* Crimson marquee ticker (01-hero-rotating-table.png) */}
+        <div className="overflow-hidden border-y border-[#b91c1c]/40 bg-[#b91c1c] py-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-white">
+          <div className="animate-marquee flex items-center gap-8 whitespace-nowrap">
+            <span>✦ {restaurant.name} · Freshly Prepared</span>
+            <span>✦ Live Kitchen &amp; Counter Ordering</span>
+            <span>✦ Scan Table QR to Order</span>
+            <span>✦ {openStatus.isOpen ? "Open Now" : "Opens Daily"}</span>
+            <span>✦ {restaurant.name} · Freshly Prepared</span>
+            <span>✦ Live Kitchen &amp; Counter Ordering</span>
+            <span>✦ Scan Table QR to Order</span>
+            <span>✦ {openStatus.isOpen ? "Open Now" : "Opens Daily"}</span>
+          </div>
+        </div>
+
+        <div>
+          <div>
+            {/* Native CSS scroll-snap tasting strip on dark band (up to 6 signature dishes) */}
           {signatureItems.length > 1 && (
             <div className="mt-4 pt-6 border-t border-[var(--color-band-line)] lg:mt-10 lg:pt-7">
               <div className="flex items-center justify-between gap-3 mb-4">
