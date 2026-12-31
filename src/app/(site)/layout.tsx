@@ -43,20 +43,21 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
         Skip to content
       </a>
 
-      {/* Header: max 56px tall, blends seamlessly into dark hospitality hero band (DESIGN.md §6). */}
-      <header className="sticky top-0 z-30 h-14 border-b border-[var(--color-band-line)] bg-[var(--color-band-deep)] text-[var(--color-band-ink)]">
-        <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+      {/* Floating pill header inspired by premium hospitality reference */}
+      <header className="sticky top-0 z-30 bg-[var(--color-band-deep)]/90 backdrop-blur-md px-3 py-2.5 sm:px-6">
+        <div className="mx-auto flex h-12 max-w-6xl items-center justify-between gap-3 rounded-full border border-[var(--color-accent)]/40 bg-[#6b141a] px-4 text-[var(--color-band-ink)] shadow-lg">
           <Link
             href="/"
-            className="font-display text-xl font-semibold tracking-tight text-[var(--color-band-ink)] leading-none truncate min-h-12 flex items-center"
+            className="font-display text-lg sm:text-xl font-bold tracking-tight text-[var(--color-band-ink)] leading-none truncate flex items-center gap-2"
           >
+            <span className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--color-accent)]" aria-hidden="true" />
             {restaurant.name}
           </Link>
 
           <nav aria-label="Primary" className="flex items-center gap-1 sm:gap-2 shrink-0">
             <Link
               href="/menu"
-              className="press-control inline-flex min-h-12 items-center px-3 text-sm font-medium text-[var(--color-band-ink)] hover:text-[var(--color-accent)] rounded-lg"
+              className="press-control inline-flex min-h-9 items-center px-3 text-xs sm:text-sm font-semibold uppercase tracking-wider text-[var(--color-band-ink)] hover:text-[var(--color-accent)] rounded-full"
             >
               Menu
             </Link>
