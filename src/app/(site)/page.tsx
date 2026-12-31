@@ -4,8 +4,8 @@ import { formatInr } from "@/lib/money";
 import { isWithinOfferWindow } from "@/lib/time";
 import { getPublicMenu } from "@/modules/menu";
 import { requireSiteContext } from "@/platform/siteContext";
+import { HeroRotatingTable } from "@/ui/HeroRotatingTable";
 import {
-  ClockIcon,
   DietMark,
   MapPinIcon,
   MessageIcon,
@@ -52,345 +52,60 @@ export default async function HomePage() {
 
   return (
     <div>
-      {/* 1. Hero: Full-bleed atmospheric poster on mobile (Dishoom x Masque), Nawabi arch split on desktop */}
-      <section className="hero-band border-b border-[var(--color-band-line)]">
-        {/* Mobile (< 1024px): Full-bleed edge-to-edge dining room spread with rich bottom gradient scrim */}
-        <div className="relative lg:hidden">
-          {heroImage && (
-            <div className="relative h-[68dvh] min-h-[460px] max-h-[580px] w-full overflow-hidden">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={heroImage.src}
-                srcSet={heroImage.srcSet}
-                sizes="100vw"
-                alt={
-                  restaurant.hero?.alt ??
-                  heroDish?.image?.alt ??
-                  heroDish?.name ??
-                  restaurant.name
-                }
-                width={960}
-                height={960}
-                fetchPriority="high"
-                className="h-full w-full object-cover object-center"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0"
-                style={{
-                  background:
-                    "linear-gradient(to top, var(--color-band) 4%, rgba(36, 4, 12, 0.86) 36%, rgba(36, 4, 12, 0.36) 72%, rgba(36, 4, 12, 0.45) 100%)",
-                }}
-              />
-            </div>
-          )}
+      {/* 1. Hero: Rotating Linen Table matching 01-hero-rotating-table.png */}
+      <HeroRotatingTable
+        restaurantName={restaurant.name}
+        tagline={restaurant.tagline || restaurant.content.story.slice(0, 140)}
+        openLabel={openStatus.label}
+        isOpen={openStatus.isOpen}
+        fallbackHeroSrc={heroImage?.src ?? null}
+        dishes={signatureItems.map((d) => ({
+          id: d.id,
+          name: d.name,
+          description: d.description,
+          pricePaise: d.pricePaise,
+          diet: d.diet,
+          imageSrc: resolveImage(d.image?.publicId, "thumb")?.src ?? null,
+        }))}
+      />
 
-          <div
-            className={`px-4 pb-7 sm:px-6 ${
-              heroImage ? "relative z-10 -mt-56 pt-4" : "pt-8 pb-8"
-            }`}
-          >
-            <div className="hero-rise">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/35 px-3 py-1 text-xs font-medium text-[var(--color-band-ink)] backdrop-blur-xs">
-                <ClockIcon className="h-3.5 w-3.5 text-[var(--color-accent)] shrink-0" />
-                <span>{openStatus.label}</span>
-              </div>
-
-              <p className="chapter-label mt-3.5 text-[var(--color-accent)]">
-                House of flavour &amp; craft
-              </p>
-
-              <h1 className="font-display mt-1 text-[clamp(44px,12vw,60px)] font-semibold leading-[0.98] text-[var(--color-band-ink)]">
-                {restaurant.name}
-              </h1>
-
-              {restaurant.tagline && (
-                <p className="mt-2.5 max-w-[38ch] text-base leading-snug text-[#F3E8DC]">
-                  {restaurant.tagline}
-                </p>
-              )}
-
-              <div className="mt-5 flex flex-wrap items-center gap-2.5">
-                <Link
-                  href="/menu"
-                  className="cta-sheen press-control inline-flex min-h-12 items-center rounded-full bg-[var(--color-accent)] px-6 text-sm font-semibold text-[var(--color-accent-contrast)]"
-                >
-                  Explore menu
-                </Link>
-              </div>
-
-              {menu.categories.length > 0 && (
-                <dl className="mt-6 grid max-w-xs grid-cols-2 gap-4 border-t border-[var(--color-band-line)] pt-4 text-xs">
-                  <div>
-                    <dt className="uppercase tracking-[0.14em] text-[var(--color-band-muted)]">
-                      Menu sections
-                    </dt>
-                    <dd className="font-display mt-0.5 text-2xl font-semibold tabular-nums text-[var(--color-accent)]">
-                      {menu.categories.length}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="uppercase tracking-[0.14em] text-[var(--color-band-muted)]">
-                      Dishes served
-                    </dt>
-                    <dd className="font-display mt-0.5 text-2xl font-semibold tabular-nums text-[var(--color-band-ink)]">
-                      {allItems.length}
-                    </dd>
-                  </div>
-                </dl>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Desktop (>= 1024px): Broadsheet editorial split + Nawabi arch portrait frame */}
-        <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6 lg:pt-12 lg:pb-14">
-          <div className="hidden lg:grid lg:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)] lg:items-center lg:gap-14">
-            <div className="hero-rise min-w-0">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[var(--color-band-line)] bg-white/5 px-3.5 py-1.5 text-xs font-medium text-[var(--color-band-ink)]">
-                <ClockIcon className="h-3.5 w-3.5 text-[var(--color-accent)] shrink-0" />
-                <span>{openStatus.label}</span>
-              </div>
-
-              <p className="chapter-label mt-5 text-[var(--color-accent)]">
-                House of flavour &amp; craft
-              </p>
-
-              <h2 className="font-display mt-2 text-[clamp(56px,6vw,84px)] uppercase leading-[0.94] tracking-tight text-white">
-                <span className="block">{restaurant.name}</span>
-                <span className="block text-[#fbbf24]">
-                  {heroDish ? heroDish.name : "Signature Table"}
-                </span>
-              </h2>
-
-              {restaurant.tagline && (
-                <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-[#e2e8f0]">
-                  {restaurant.tagline}
-                </p>
-              )}
-
-              <div className="mt-7 flex flex-wrap items-center gap-4">
-                {heroDish && (
-                  <span className="font-display text-3xl text-white tabular-nums">
-                    {formatInr(heroDish.pricePaise)}
-                  </span>
-                )}
-                <Link
-                  href="/menu"
-                  className="press-control inline-flex min-h-11 items-center rounded-full bg-white px-6 text-xs font-bold uppercase tracking-wider text-[#0f172a] shadow-lg hover:bg-[#fbbf24]"
-                >
-                  View the menu &rarr;
-                </Link>
-              </div>
-
-              {menu.categories.length > 0 && (
-                <dl className="mt-8 grid max-w-sm grid-cols-2 gap-4 border-t border-[var(--color-band-line)] pt-5 text-xs">
-                  <div>
-                    <dt className="uppercase tracking-[0.14em] text-[var(--color-band-muted)]">
-                      Menu sections
-                    </dt>
-                    <dd className="font-display mt-1 text-2xl font-semibold tabular-nums text-[var(--color-accent)]">
-                      {menu.categories.length}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="uppercase tracking-[0.14em] text-[var(--color-band-muted)]">
-                      Dishes served
-                    </dt>
-                    <dd className="font-display mt-1 text-2xl font-semibold tabular-nums text-[var(--color-band-ink)]">
-                      {allItems.length}
-                    </dd>
-                  </div>
-                </dl>
-              )}
-            </div>
-
-            <div className="hero-rise-delay mx-auto w-full min-w-0 flex justify-center">
-              <div className="relative aspect-square w-full max-w-[440px] rounded-full border-[10px] border-[#3f1414] bg-[#efe5d5] p-6 shadow-2xl flex items-center justify-center overflow-hidden">
-                <div className="absolute inset-4 rounded-full border border-[#d6c7b2]" aria-hidden="true" />
-                <div className="relative z-10 aspect-square w-[78%] overflow-hidden rounded-full border-4 border-white shadow-xl bg-[var(--color-band-deep)]">
-                  {heroImage ? (
-                    <>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={heroImage.src}
-                        srcSet={heroImage.srcSet}
-                        sizes="44vw"
-                        alt={
-                          restaurant.hero?.alt ??
-                          heroDish?.image?.alt ??
-                          heroDish?.name ??
-                          restaurant.name
-                        }
-                        width={960}
-                        height={960}
-                        fetchPriority="high"
-                        className="h-full w-full object-cover"
-                      />
-                    </>
-                  ) : (
-                    <div className="flex aspect-[4/4] w-full flex-col items-center justify-center p-8 text-center">
-                      <span className="chapter-label text-[var(--color-accent)]">Signature plate</span>
-                      <p className="font-display mt-2 text-3xl font-semibold text-[var(--color-band-ink)]">
-                        {heroDish ? heroDish.name : restaurant.name}
-                      </p>
-                    </div>
-                  )}
-
-                  {heroDish ? (
-                    <div className="flex items-center justify-between gap-2.5 overflow-hidden border-t border-[var(--color-band-line)] bg-[var(--color-band-deep)] px-4 py-3.5">
-                      <div className="flex min-w-0 flex-1 items-center gap-2">
-                        <DietMark diet={heroDish.diet} />
-                        <span className="truncate text-sm font-medium text-[var(--color-band-ink)]">
-                          {heroDish.name}
-                        </span>
-                      </div>
-                      <span className="shrink-0 tabular-nums text-sm font-semibold text-[var(--color-accent)]">
-                        {formatInr(heroDish.pricePaise)}
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="flex items-center justify-between gap-2.5 overflow-hidden border-t border-[var(--color-band-line)] bg-[var(--color-band-deep)] px-4 py-3.5">
-                      <span className="truncate text-sm font-medium text-[var(--color-band-ink)]">
-                        The {restaurant.name} Table
-                      </span>
-                      <span className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-accent)]">
-                        Dine-in &amp; Counter
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-
-        {/* Crimson marquee ticker (01-hero-rotating-table.png) */}
-        <div className="overflow-hidden border-y border-[#b91c1c]/40 bg-[#b91c1c] py-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-white">
-          <div className="animate-marquee flex items-center gap-8 whitespace-nowrap">
-            <span>✦ {restaurant.name} · Freshly Prepared</span>
-            <span>✦ Live Kitchen &amp; Counter Ordering</span>
-            <span>✦ Scan Table QR to Order</span>
-            <span>✦ {openStatus.isOpen ? "Open Now" : "Opens Daily"}</span>
-            <span>✦ {restaurant.name} · Freshly Prepared</span>
-            <span>✦ Live Kitchen &amp; Counter Ordering</span>
-            <span>✦ Scan Table QR to Order</span>
-            <span>✦ {openStatus.isOpen ? "Open Now" : "Opens Daily"}</span>
-          </div>
-        </div>
-
-        {/* Native CSS scroll-snap tasting strip on dark band (up to 6 signature dishes) */}
-          {signatureItems.length > 1 && (
-            <div className="mt-4 pt-6 border-t border-[var(--color-band-line)] lg:mt-10 lg:pt-7">
-              <div className="flex items-center justify-between gap-3 mb-4">
-                <p className="chapter-label text-[var(--color-band-muted)]">
-                  Signature tasting row
-                </p>
-                <span className="text-[11px] text-[var(--color-band-muted)]">Swipe &rarr;</span>
-              </div>
-              <div className="snap-row pb-1" aria-label="Signature dishes">
-                {signatureItems.map((dish) => {
-                  const img = resolveImage(dish.image?.publicId);
-                  return (
-                    <Link
-                      key={dish.id}
-                      href={`/menu#item-${dish.id}`}
-                      className="snap-item card-lift press-control flex w-60 items-center gap-3 rounded-xl border border-[var(--color-band-line)] bg-white/[0.05] p-2.5 sm:w-64"
-                    >
-                      {img ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={img.src}
-                          srcSet={img.srcSet}
-                          sizes="64px"
-                          alt={dish.image?.alt ?? dish.name}
-                          width={64}
-                          height={64}
-                          loading="lazy"
-                          className="h-14 w-14 shrink-0 rounded-lg object-cover border border-white/10"
-                        />
-                      ) : (
-                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-[var(--color-band-line)] bg-[var(--color-band-deep)] font-display text-sm font-semibold text-[var(--color-accent)]">
-                          {dish.name.slice(0, 2).toUpperCase()}
-                        </div>
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5">
-                          <DietMark diet={dish.diet} />
-                          <span className="truncate text-sm font-medium text-[var(--color-band-ink)]">
-                            {dish.name}
-                          </span>
-                        </div>
-                        <p className="mt-0.5 tabular-nums text-sm font-semibold text-[var(--color-accent)]">
-                          {formatInr(dish.pricePaise)}
-                        </p>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* 2. Current Offers (Bombay Sweet Shop energy x Dishoom broadsheet frame; honest counter-only note) */}
+      {/* 2. Current Offers (06-offers.png crimson promo banner style, real DB offers only) */}
       {activeOffers.length > 0 && (
-        <section aria-labelledby="offers-heading" className="bg-[var(--color-bg)] py-12 sm:py-16">
+        <section aria-labelledby="offers-heading" className="bg-white py-12 sm:py-16">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="mx-auto max-w-xl text-center">
-              <p className="chapter-label">House notes</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#b91c1c]">House notes</p>
               <h2
                 id="offers-heading"
-                className="font-display mt-1.5 text-3xl sm:text-4xl font-semibold text-[var(--color-primary)]"
+                className="font-display mt-1 text-4xl sm:text-5xl uppercase text-[#7f1d1d]"
               >
-                Current offers
+                Current Offers
               </h2>
-              <div className="rule-diamond mt-3 mx-auto max-w-xs" aria-hidden="true">
-                <span className="rule-diamond-mark" />
-              </div>
-              <p className="mt-2.5 text-xs text-[var(--color-muted)]">
+              <p className="mt-2 text-xs text-[#64748b]">
                 Shown at counter only — no automatic billing discount.
               </p>
             </div>
 
-            <div className="mt-8 grid gap-5 md:grid-cols-2">
+            <div className="mt-8 grid gap-6 md:grid-cols-2">
               {activeOffers.map((offer) => {
                 const offerImg = resolveImage(offer.image);
                 return (
                   <article
                     key={offer.id}
-                    className="double-frame card-lift flex flex-col overflow-hidden rounded-[14px] bg-[var(--color-surface)] sm:flex-row"
+                    className="relative flex flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-[#7f1d1d] via-[#991b1b] to-[#581c1c] p-6 sm:p-8 text-white shadow-[0_16px_40px_rgba(127,29,29,0.22)] sm:flex-row sm:items-center gap-6"
                   >
-                    {offerImg ? (
-                      <div className="aspect-[16/9] sm:aspect-auto sm:w-44 shrink-0 overflow-hidden bg-[var(--color-surface-warm)]">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={offerImg.src}
-                          srcSet={offerImg.srcSet}
-                          sizes="220px"
-                          alt={offer.title}
-                          width={320}
-                          height={180}
-                          loading="lazy"
-                          className="h-full w-full object-cover"
-                        />
-                      </div>
-                    ) : (
-                      <div className="flex sm:w-28 shrink-0 items-center justify-center bg-[var(--color-accent)] px-4 py-3 sm:py-6 text-center text-[var(--color-accent-contrast)]">
-                        <span className="text-[11px] font-bold uppercase tracking-[0.16em]">
-                          Counter note
-                        </span>
-                      </div>
-                    )}
-                    <div className="flex flex-1 flex-col justify-center p-5 sm:p-6">
-                      <h3 className="font-display text-2xl font-semibold text-[var(--color-primary)] leading-snug">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#fbbf24]">
+                        {restaurant.name} · Counter Offer
+                      </p>
+                      <h3 className="font-display mt-1.5 text-3xl sm:text-4xl uppercase leading-[0.95] text-white">
                         {offer.title}
                       </h3>
-                      <p className="mt-1.5 text-sm text-[var(--color-text)] leading-relaxed">
+                      <p className="mt-2.5 text-sm text-white/90 leading-relaxed">
                         {offer.text}
                       </p>
                       {(offer.startsOn || offer.endsOn) && (
-                        <p className="mt-3 text-xs font-medium text-[var(--color-muted)] tabular-nums">
+                        <p className="mt-2 text-xs font-semibold text-[#fbbf24] tabular-nums">
                           {offer.startsOn && offer.endsOn
                             ? `Valid ${offer.startsOn} to ${offer.endsOn}`
                             : offer.endsOn
@@ -398,7 +113,30 @@ export default async function HomePage() {
                               : `From ${offer.startsOn}`}
                         </p>
                       )}
+                      <div className="mt-5">
+                        <Link
+                          href="/menu"
+                          className="inline-flex min-h-10 items-center rounded-full bg-[#fbbf24] px-5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#0f172a] shadow hover:bg-white transition"
+                        >
+                          Explore menu &rarr;
+                        </Link>
+                      </div>
                     </div>
+                    {offerImg && (
+                      <div className="h-32 w-32 sm:h-36 sm:w-36 shrink-0 self-center overflow-hidden rounded-full border-4 border-[#fbbf24]/70 shadow-xl">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={offerImg.src}
+                          srcSet={offerImg.srcSet}
+                          sizes="160px"
+                          alt={offer.title}
+                          width={160}
+                          height={160}
+                          loading="lazy"
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    )}
                   </article>
                 );
               })}
@@ -407,33 +145,40 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 3. Category poster cards (Tall 3:4 portrait tiles with deep caption plaque; Bombay Sweet Shop x Khoya) */}
+      {/* 3. The Kitchen & Category Cards (03-kitchen.png dark banner + overlapping white cards) */}
       {showCategories && (
         <section
           aria-labelledby="categories-heading"
-          className="border-t border-[var(--color-border)] bg-[var(--color-surface-warm)] py-12 sm:py-16"
+          className="bg-[#faf6ef] pb-14 sm:pb-20"
         >
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="chapter-label">Browse by section</p>
-                <h2
-                  id="categories-heading"
-                  className="font-display mt-1 text-3xl sm:text-4xl font-semibold text-[var(--color-text)]"
+          <div className="bg-gradient-to-br from-[#2d0f0f] via-[#4a1815] to-[#1e1b18] pt-12 pb-24 text-white">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#fbbf24]">
+                    &mdash; The Kitchen
+                  </p>
+                  <h2
+                    id="categories-heading"
+                    className="font-display mt-2 text-4xl sm:text-6xl uppercase leading-[0.95] text-white"
+                  >
+                    Crafted Fresh,{" "}
+                    <span className="text-[#fbbf24]">Served Hot</span>
+                  </h2>
+                </div>
+                <Link
+                  href="/menu"
+                  className="inline-flex min-h-10 items-center rounded-full border border-[#fbbf24]/40 bg-white/10 px-5 text-[11px] font-bold uppercase tracking-[0.14em] text-white hover:bg-[#fbbf24] hover:text-[#0f172a] transition"
                 >
-                  From the kitchen
-                </h2>
+                  See the menu &rarr;
+                </Link>
               </div>
-              <Link
-                href="/menu"
-                className="press-control inline-flex min-h-11 items-center rounded-full border border-[var(--color-primary)] px-5 text-sm font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-[var(--color-primary-contrast)]"
-              >
-                Full menu &rarr;
-              </Link>
             </div>
+          </div>
 
+          <div className="mx-auto -mt-14 max-w-6xl px-4 sm:px-6">
             <div
-              className={`mt-8 grid grid-cols-2 gap-3.5 sm:gap-5 ${
+              className={`grid grid-cols-2 gap-4 sm:gap-5 ${
                 menu.categories.length === 5
                   ? "sm:grid-cols-3 lg:grid-cols-5"
                   : menu.categories.length === 3
@@ -444,57 +189,61 @@ export default async function HomePage() {
               {menu.categories.map((cat, idx) => {
                 const firstPhoto = cat.items.find((i) => i.image?.publicId);
                 const img = resolveImage(firstPhoto?.image?.publicId);
+                const minPrice = cat.items.reduce(
+                  (min, item) => (item.pricePaise < min ? item.pricePaise : min),
+                  cat.items[0]?.pricePaise ?? 0,
+                );
                 const isLastOddMobile =
                   menu.categories.length % 2 === 1 && idx === menu.categories.length - 1;
                 return (
                   <Link
                     key={cat.id}
                     href={`/menu#cat-${cat.id}`}
-                    className={`card-lift press-control group flex flex-col overflow-hidden rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface)] min-w-0 ${
+                    className={`group flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_12px_32px_rgba(15,23,42,0.1)] transition hover:-translate-y-1 min-w-0 ${
                       isLastOddMobile ? "col-span-2 sm:col-span-1" : ""
                     }`}
                   >
-                    {img ? (
-                      <div
-                        className={`${
-                          isLastOddMobile ? "aspect-[16/8] sm:aspect-[3/4]" : "aspect-[3/4]"
-                        } w-full overflow-hidden bg-[var(--color-band)]`}
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#2d0f0f]">
+                      {img ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
                         <img
                           src={img.src}
                           srcSet={img.srcSet}
-                          sizes={isLastOddMobile ? "(max-width: 639px) 92vw, 22vw" : "(max-width: 639px) 46vw, 22vw"}
+                          sizes="(max-width: 639px) 46vw, 24vw"
                           alt={cat.name}
                           width={480}
-                          height={640}
+                          height={360}
                           loading="lazy"
-                          className="img-zoom h-full w-full object-cover"
+                          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                         />
-                      </div>
-                    ) : (
-                      /* Solid jewel-tone typographic poster card for photo-less categories */
-                      <div
-                        className={`hero-band flex ${
-                          isLastOddMobile ? "aspect-[16/8] sm:aspect-[3/4]" : "aspect-[3/4]"
-                        } w-full flex-col items-center justify-center p-5 text-center border-b border-[var(--color-band-line)]`}
-                      >
-                        <span className="rule-diamond-mark mb-3 opacity-80" aria-hidden="true" />
-                        <span className="font-display text-xl font-semibold leading-snug text-[var(--color-band-ink)]">
-                          {cat.name}
-                        </span>
-                        <span className="mt-2 text-[11px] uppercase tracking-[0.16em] text-[var(--color-accent)]">
-                          Explore
-                        </span>
-                      </div>
-                    )}
-                    <div className="mt-auto flex items-baseline justify-between gap-2 bg-[var(--color-band-deep)] px-3 py-2.5 sm:px-3.5 sm:py-3 text-[var(--color-band-ink)]">
-                      <h3 className="min-w-0 text-[13px] font-semibold leading-tight sm:text-sm sm:truncate">
-                        {cat.name}
-                      </h3>
-                      <span className="shrink-0 tabular-nums text-xs text-[var(--color-accent)] font-medium">
-                        {cat.items.length}
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center px-4 pt-10 pb-4 text-center">
+                          <span className="font-display text-2xl uppercase text-[#fbbf24]">
+                            {cat.name}
+                          </span>
+                        </div>
+                      )}
+                      <span className="absolute top-3 left-3 rounded-full bg-[#fbbf24] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#0f172a] shadow">
+                        {cat.items.length} dishes
                       </span>
+                    </div>
+                    <div className="flex flex-1 flex-col justify-between p-4">
+                      <div>
+                        <h3 className="font-display text-xl sm:text-2xl uppercase leading-tight text-[#0f172a]">
+                          {cat.name}
+                        </h3>
+                        <p className="mt-1 text-xs font-medium text-[#991b1b] truncate">
+                          {cat.items.slice(0, 2).map((i) => i.name).join(" · ")}
+                        </p>
+                      </div>
+                      {minPrice > 0 && (
+                        <div className="mt-3 flex items-center justify-between border-t border-[#f1f5f9] pt-2.5 text-xs">
+                          <span className="text-[#64748b]">From</span>
+                          <span className="font-bold text-[#0f172a] tabular-nums">
+                            {formatInr(minPrice)}
+                          </span>
+                        </div>
+                      )}
                     </div>
                   </Link>
                 );
@@ -504,80 +253,111 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 4. Popular / featured dishes — printed broadsheet cards (double brass frame + dotted leaders) */}
+      {/* 4. The Menu Book (07-menu-book.png 2-page cream spread with chapter index & dotted dish rows) */}
       {showFeatured && (
         <section
           aria-labelledby="featured-heading"
-          className="border-t border-[var(--color-border)] bg-[var(--color-bg)] py-12 sm:py-16"
+          className="bg-white py-14 sm:py-20"
         >
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="mx-auto max-w-xl text-center">
-              <p className="chapter-label">Selected favourites</p>
+          <div className="mx-auto max-w-5xl px-4 sm:px-6">
+            <div className="text-center">
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#991b1b]">
+                &mdash; The Menu &mdash;
+              </p>
               <h2
                 id="featured-heading"
-                className="font-display mt-1.5 text-3xl sm:text-4xl font-semibold text-[var(--color-primary)]"
+                className="font-display mt-1 text-4xl sm:text-6xl uppercase text-[#7f1d1d]"
               >
-                Popular dishes
+                Open The <span className="text-[#eab308]">Book</span>
               </h2>
-              <div className="rule-diamond mt-3 mx-auto max-w-xs" aria-hidden="true">
-                <span className="rule-diamond-mark" />
-              </div>
             </div>
 
-            <div
-              className={`mt-8 grid gap-4 sm:grid-cols-2 ${
-                signatureItems.length === 4 || signatureItems.length === 2
-                  ? "lg:grid-cols-2"
-                  : "lg:grid-cols-3"
-              }`}
-            >
-              {signatureItems.map((dish) => {
-                const img = resolveImage(dish.image?.publicId);
-                return (
-                  <Link
-                    key={dish.id}
-                    href={`/menu#item-${dish.id}`}
-                    className="double-frame card-lift flex gap-4 rounded-[14px] bg-[var(--color-surface)] p-5 min-w-0"
-                  >
-                    {img && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={img.src}
-                        srcSet={img.srcSet}
-                        sizes="104px"
-                        alt={dish.image?.alt ?? dish.name}
-                        width={104}
-                        height={104}
-                        loading="lazy"
-                        className="h-24 w-24 sm:h-26 sm:w-26 shrink-0 rounded-xl object-cover border border-[var(--color-border)] bg-[var(--color-surface-warm)]"
-                      />
-                    )}
-                    <div className="min-w-0 flex-1 flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-start gap-2">
-                          <span className="mt-1 shrink-0">
+            <div className="mt-8 grid overflow-hidden rounded-2xl border border-[#e5dccb] bg-[#f7f1e3] shadow-[0_24px_60px_rgba(15,23,42,0.14)] md:grid-cols-2">
+              {/* Left book page: Story + Chapter Index */}
+              <div className="border-b md:border-b-0 md:border-r border-[#e5dccb] p-6 sm:p-10 flex flex-col justify-between">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#991b1b]">
+                    Welcome to
+                  </p>
+                  <h3 className="font-display mt-1 text-3xl sm:text-4xl uppercase text-[#7f1d1d]">
+                    {restaurant.name}
+                  </h3>
+                  <p className="mt-2.5 text-sm text-[#475569] leading-relaxed">
+                    {restaurant.tagline || restaurant.content.story.slice(0, 140)}
+                  </p>
+
+                  <ul className="mt-6 divide-y divide-[#e5dccb] text-sm">
+                    {menu.categories.slice(0, 6).map((cat, idx) => (
+                      <li key={cat.id}>
+                        <Link
+                          href={`/menu#cat-${cat.id}`}
+                          className="flex items-center justify-between py-2.5 text-[#0f172a] hover:text-[#991b1b] transition"
+                        >
+                          <span className="font-medium">{cat.name}</span>
+                          <span className="tabular-nums text-xs font-bold text-[#991b1b]">
+                            {String(idx + 1).padStart(2, "0")}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <p className="mt-6 text-[10px] font-bold uppercase tracking-[0.18em] text-[#94a3b8]">
+                  01
+                </p>
+              </div>
+
+              {/* Right book page: Signature dishes with dotted leaders */}
+              <div className="p-6 sm:p-10 flex flex-col justify-between bg-[#faf6ec]">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#991b1b]">
+                    Chapter I
+                  </p>
+                  <h3 className="font-display mt-1 text-3xl sm:text-4xl uppercase text-[#7f1d1d]">
+                    Signature Dishes
+                  </h3>
+
+                  <div className="mt-6 space-y-4">
+                    {signatureItems.map((dish) => (
+                      <Link
+                        key={dish.id}
+                        href={`/menu#item-${dish.id}`}
+                        className="group block"
+                      >
+                        <div className="flex items-baseline gap-2">
+                          <span className="shrink-0">
                             <DietMark diet={dish.diet} />
                           </span>
-                          <h3 className="font-display text-lg font-semibold text-[var(--color-text)] leading-snug">
+                          <span className="font-semibold text-sm text-[#7f1d1d] group-hover:underline">
                             {dish.name}
-                          </h3>
+                          </span>
+                          <span className="flex-1 border-b border-dotted border-[#cbd5e1]" aria-hidden="true" />
+                          <span className="shrink-0 tabular-nums text-sm font-bold text-[#991b1b]">
+                            {formatInr(dish.pricePaise)}
+                          </span>
                         </div>
                         {dish.description && (
-                          <p className="mt-1.5 text-sm text-[var(--color-muted)] line-clamp-2 leading-relaxed">
+                          <p className="mt-0.5 pl-5 text-xs text-[#64748b] line-clamp-1">
                             {dish.description}
                           </p>
                         )}
-                      </div>
-                      <div className="mt-3 flex items-baseline gap-2">
-                        <span className="menu-leader" aria-hidden="true" />
-                        <span className="tabular-nums text-base font-bold text-[var(--color-primary)] shrink-0">
-                          {formatInr(dish.pricePaise)}
-                        </span>
-                      </div>
-                    </div>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mt-6 flex items-center justify-between pt-4 border-t border-[#e5dccb]">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#94a3b8]">
+                    02
+                  </span>
+                  <Link
+                    href="/menu"
+                    className="inline-flex min-h-9 items-center rounded-full bg-[#7f1d1d] px-4 text-[11px] font-bold uppercase tracking-wider text-white hover:bg-[#991b1b] transition"
+                  >
+                    Open full menu &rarr;
                   </Link>
-                );
-              })}
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -634,110 +414,84 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 6. Gallery preview — asymmetric magazine triptych */}
+      {/* 6. Gallery: Expanding Dining Strips (04-dining-strips.png) */}
       {showGallery && (
-        <section aria-labelledby="gallery-heading" className="bg-[var(--color-bg)] py-12 sm:py-16">
+        <section aria-labelledby="gallery-heading" className="bg-white py-14 sm:py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="chapter-label">From the table</p>
-                <h2
-                  id="gallery-heading"
-                  className="font-display mt-1 text-3xl sm:text-4xl font-semibold text-[var(--color-text)]"
-                >
-                  Inside {restaurant.name}
-                </h2>
-              </div>
-              <Link
-                href="/gallery"
-                className="min-h-11 inline-flex items-center text-sm font-semibold text-[var(--color-primary)] hover:underline"
+            <div className="text-center">
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#991b1b]">
+                &mdash; Food &amp; Dining &mdash;
+              </p>
+              <h2
+                id="gallery-heading"
+                className="font-display mt-1 text-4xl sm:text-6xl uppercase text-[#7f1d1d]"
               >
-                View gallery &rarr;
-              </Link>
+                Dining at {restaurant.name}
+              </h2>
+              <div className="mt-3">
+                <Link
+                  href="/gallery"
+                  className="text-xs font-bold uppercase tracking-wider text-[#991b1b] hover:underline"
+                >
+                  View full gallery &rarr;
+                </Link>
+              </div>
             </div>
 
-            {(() => {
-              const previewPhotos = restaurant.gallery.slice(0, 3);
-              const count = previewPhotos.length;
-              const gridClass =
-                count >= 3
-                  ? "md:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] md:grid-rows-2"
-                  : count === 2
-                    ? "md:grid-cols-2"
-                    : "max-w-3xl";
-              return (
-                <div className={`mt-7 grid grid-cols-[minmax(0,1fr)] gap-4 ${gridClass}`}>
-                  {previewPhotos.map((photo, idx) => {
-                    const img = resolveImage(photo.publicId);
-                    if (!img) return null;
-                    const isLeadTriptych = count >= 3 && idx === 0;
-                    return (
-                      <figure
-                        key={photo.publicId}
-                        className={`flex flex-col overflow-hidden rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface)] min-w-0 ${
-                          isLeadTriptych ? "md:row-span-2" : ""
-                        }`}
-                      >
-                        <div
-                          className={`w-full overflow-hidden bg-[var(--color-surface-warm)] ${
-                            isLeadTriptych
-                              ? "aspect-[4/3] md:aspect-auto md:flex-1 md:min-h-[320px]"
-                              : count >= 3
-                                ? "aspect-[16/10]"
-                                : "aspect-[4/3]"
-                          }`}
-                        >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={img.src}
-                            srcSet={img.srcSet}
-                            sizes={
-                              isLeadTriptych
-                                ? "(max-width: 767px) 96vw, 58vw"
-                                : count >= 3
-                                  ? "(max-width: 767px) 96vw, 38vw"
-                                  : "(max-width: 767px) 96vw, 48vw"
-                            }
-                            alt={photo.alt}
-                            width={640}
-                            height={480}
-                            loading="lazy"
-                            className="h-full w-full object-cover"
-                          />
-                        </div>
-                        {photo.alt && (
-                          <figcaption className="mt-auto px-4 py-2.5 text-xs text-[var(--color-muted)] border-t border-[var(--color-border)]">
-                            {photo.alt}
-                          </figcaption>
-                        )}
-                      </figure>
-                    );
-                  })}
-                </div>
-              );
-            })()}
+            <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:flex lg:h-[360px] lg:gap-3">
+              {restaurant.gallery.slice(0, 6).map((photo, idx) => {
+                const img = resolveImage(photo.publicId);
+                if (!img) return null;
+                return (
+                  <Link
+                    key={photo.publicId}
+                    href="/gallery"
+                    className={`group relative overflow-hidden rounded-2xl bg-[#2d0f0f] aspect-[3/4] lg:aspect-auto lg:h-full lg:transition-all lg:duration-500 ${
+                      idx === 0 ? "lg:flex-[2.2]" : "lg:flex-1 lg:hover:flex-[2]"
+                    }`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={img.src}
+                      srcSet={img.srcSet}
+                      sizes="(max-width: 1023px) 46vw, 30vw"
+                      alt={photo.alt || restaurant.name}
+                      width={640}
+                      height={480}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+                    {photo.alt && (
+                      <span className="absolute bottom-3 left-3 right-3 text-xs font-bold uppercase tracking-wider text-white truncate">
+                        {photo.alt}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
           </div>
         </section>
       )}
 
-      {/* 7. Visit: broadsheet double-frame card with crisp hours ledger & actions */}
-      <section
-        aria-labelledby="visit-heading"
-        className="border-t border-[var(--color-border)] bg-[var(--color-surface-warm)] py-12 sm:py-16"
-      >
+      {/* 7. Visit & Hours: Crimson Rounded Card (09-every-night-has-a-mood.png) */}
+      <section aria-labelledby="visit-heading" className="bg-[#faf6ef] py-12 sm:py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="double-frame rounded-[16px] bg-[var(--color-surface)] p-6 sm:p-10">
-            <div className="grid gap-10 lg:grid-cols-2 lg:items-start">
+          <div className="rounded-3xl bg-gradient-to-br from-[#881337] via-[#7f1d1d] to-[#581c1c] p-6 sm:p-10 text-white shadow-[0_20px_50px_rgba(127,29,29,0.28)]">
+            <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
               <div>
-                <p className="chapter-label">Hospitality</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#fbbf24]">
+                  Hospitality
+                </p>
                 <h2
                   id="visit-heading"
-                  className="font-display mt-1.5 text-3xl sm:text-4xl font-semibold text-[var(--color-primary)]"
+                  className="font-display mt-1.5 text-4xl sm:text-5xl uppercase text-white"
                 >
                   Visit {restaurant.name}
                 </h2>
                 {restaurant.content.address && (
-                  <p className="mt-4 text-base text-[var(--color-text)] leading-relaxed max-w-[44ch]">
+                  <p className="mt-4 text-base text-white/90 leading-relaxed max-w-[44ch]">
                     {restaurant.content.address}
                   </p>
                 )}
@@ -746,7 +500,7 @@ export default async function HomePage() {
                   {telHref && (
                     <a
                       href={telHref}
-                      className="press-control inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--color-primary)] px-6 text-sm font-semibold text-[var(--color-primary-contrast)]"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#fbbf24] px-5 text-xs font-bold uppercase tracking-wider text-[#0f172a] shadow hover:bg-white transition"
                     >
                       <PhoneIcon />
                       <span>Call</span>
@@ -757,7 +511,7 @@ export default async function HomePage() {
                       href={waHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="press-control inline-flex min-h-12 items-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] px-5 text-sm font-medium text-[var(--color-text)] hover:border-[var(--color-brass)]"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/30 bg-white/10 px-5 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/20 transition"
                     >
                       <MessageIcon />
                       <span>WhatsApp</span>
@@ -768,7 +522,7 @@ export default async function HomePage() {
                       href={restaurant.content.mapUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="press-control inline-flex min-h-12 items-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] px-5 text-sm font-medium text-[var(--color-text)] hover:border-[var(--color-brass)]"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/30 bg-white/10 px-5 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/20 transition"
                     >
                       <MapPinIcon />
                       <span>Directions</span>
@@ -779,28 +533,30 @@ export default async function HomePage() {
                       href={restaurant.reviewUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="press-control inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--color-accent)] px-5 text-sm font-semibold text-[var(--color-accent-contrast)]"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-xs font-bold uppercase tracking-wider text-[#7f1d1d] hover:bg-[#fbbf24] transition"
                     >
                       <StarIcon />
-                      <span>Leave a Google review</span>
+                      <span>Leave a review</span>
                     </a>
                   )}
                 </div>
               </div>
 
               {restaurant.hours.length > 0 && (
-                <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-5">
-                  <h3 className="chapter-label text-[var(--color-text)]">Opening hours (IST)</h3>
-                  <dl className="mt-3 divide-y divide-[var(--color-border)] text-sm">
+                <div className="rounded-2xl bg-white p-6 text-[#0f172a] shadow-xl">
+                  <h3 className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#991b1b]">
+                    Opening hours (IST)
+                  </h3>
+                  <dl className="mt-3 divide-y divide-[#f1f5f9] text-sm">
                     {restaurant.hours
                       .slice()
                       .sort((a, b) => a.day - b.day)
                       .map((h) => (
                         <div key={h.day} className="flex items-center justify-between py-2.5">
-                          <dt className="text-[var(--color-muted)]">
+                          <dt className="text-[#64748b]">
                             {DAY_NAMES[h.day] ?? `Day ${h.day}`}
                           </dt>
-                          <dd className="tabular-nums font-semibold text-[var(--color-text)]">
+                          <dd className="tabular-nums font-semibold text-[#0f172a]">
                             {h.closed ? "Closed" : `${h.open} – ${h.close}`}
                           </dd>
                         </div>

@@ -288,10 +288,19 @@
   animation: marquee-scroll 28s linear infinite;
 }
 
-.font-display {
-  font-family: var(--font-display), Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
-  letter-spacing: 0.01em;
+/* Scoped Phase 2 Foundation tokens & typography for public (site) only */
+.site-shell {
+  font-family: var(--site-font-sans), system-ui, -apple-system, sans-serif;
+  --ref-crimson: #7f1d1d;
+  --ref-crimson-mid: #991b1b;
+  --ref-umber: #5c2415;
+  --ref-umber-deep: #3f1414;
+  --ref-marquee: #b91c1c;
+  --ref-gold: #fbbf24;
+  --ref-linen: #efe5d5;
+  --ref-cream: #faf6ef;
 }
-.font-sans {
-  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+.site-shell .font-display {
+  font-family: var(--site-font-display), Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+  letter-spacing: 0.015em;
 }
