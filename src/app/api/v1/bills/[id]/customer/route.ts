@@ -23,7 +23,6 @@ export const POST = withGuard(
       billId,
       phone: body.phone,
       name: body.name,
-      createLogin: body.createLogin,
       actorId: userId ?? "unknown",
       actorRole: role ?? "staff",
       requestId,

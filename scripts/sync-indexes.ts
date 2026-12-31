@@ -1,6 +1,5 @@
 import { syncBillingIndexes } from "@/modules/billing";
 import { syncCustomerIndexes } from "@/modules/customers";
-import { syncLoyaltyIndexes } from "@/modules/loyalty";
 import { syncMenuIndexes } from "@/modules/menu";
 import { syncOrderingIndexes } from "@/modules/ordering";
 import { syncRestaurantIndexes } from "@/modules/restaurant";
@@ -23,7 +22,6 @@ async function main() {
     syncCustomerIndexes(),
     syncMenuIndexes(),
     syncBillingIndexes(),
-    syncLoyaltyIndexes(),
     syncOrderingIndexes(),
     syncPlatformIndexes(),
   ]);

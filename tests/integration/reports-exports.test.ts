@@ -5,7 +5,6 @@ import { GET as getToday } from "@/app/api/v1/reports/today/route";
 import { GET as getSummary } from "@/app/api/v1/reports/summary/route";
 import { GET as getSales } from "@/app/api/v1/reports/sales/route";
 import { GET as getItems } from "@/app/api/v1/reports/items/route";
-import { GET as getRewards } from "@/app/api/v1/reports/rewards/route";
 import { GET as getCustomers } from "@/app/api/v1/customers/route";
 import { GET as getCustomerProfile } from "@/app/api/v1/customers/[id]/route";
 import { GET as getAudit } from "@/app/api/v1/audit/route";
@@ -14,7 +13,6 @@ import { GET as exportDaily } from "@/app/api/v1/exports/daily.csv/route";
 import { GET as exportCustomers } from "@/app/api/v1/exports/customers.csv/route";
 import { createBill, payBill, syncBillingIndexes, voidBill } from "@/modules/billing";
 import { syncCustomerIndexes } from "@/modules/customers";
-import { syncLoyaltyIndexes } from "@/modules/loyalty";
 import { addMenuCategory, addMenuItem, editMenuItem, syncMenuIndexes } from "@/modules/menu";
 import { createRestaurant, syncRestaurantIndexes } from "@/modules/restaurant";
 import { syncAuditIndexes } from "@/platform/audit";
@@ -73,7 +71,6 @@ describe("T8: reports, analytics guardrails, top-3 items, >100 cursor pagination
       syncCustomerIndexes(),
       syncMenuIndexes(),
       syncBillingIndexes(),
-      syncLoyaltyIndexes(),
     ]);
 
     const tenantA = await createRestaurant({
@@ -200,7 +197,6 @@ describe("T8: reports, analytics guardrails, top-3 items, >100 cursor pagination
       billId: b1.id,
       version: b1.version,
       customer: { phone: "9900012345", name: "=EVIL()" },
-      createLogin: false,
       actorId: "owner",
       actorRole: "owner",
       requestId: "r-p1",
@@ -229,7 +225,6 @@ describe("T8: reports, analytics guardrails, top-3 items, >100 cursor pagination
       billId: b2.id,
       version: b2.version,
       customer: { phone: "9900012345", name: "=EVIL()" },
-      createLogin: false,
       actorId: "owner",
       actorRole: "owner",
       requestId: "r-p2",
@@ -299,7 +294,6 @@ describe("T8: reports, analytics guardrails, top-3 items, >100 cursor pagination
       () => getSummary(makeGet(hostA, "/api/v1/reports/summary", staffCookie)),
       () => getSales(makeGet(hostA, "/api/v1/reports/sales", staffCookie)),
       () => getItems(makeGet(hostA, "/api/v1/reports/items", staffCookie)),
-      () => getRewards(makeGet(hostA, "/api/v1/reports/rewards", staffCookie)),
       () => getCustomers(makeGet(hostA, "/api/v1/customers", staffCookie)),
       () =>
         getCustomerProfile(

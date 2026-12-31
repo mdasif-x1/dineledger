@@ -13,7 +13,6 @@ export interface OwnerCustomerRow {
   paidCount: number;
   spendPaise: number;
   lastPaidAt: string | null;
-  progress: { visitsCompleted: number; visitsRequired: number } | null;
 }
 
 export function OwnerCustomersClient(props: {
@@ -94,7 +93,6 @@ export function OwnerCustomersClient(props: {
                 <th className="px-4 py-3">Guest</th>
                 <th className="px-4 py-3">Visits</th>
                 <th className="px-4 py-3">Spend</th>
-                <th className="px-4 py-3">Progress</th>
                 <th className="px-4 py-3">Last visit</th>
               </tr>
             </thead>
@@ -112,9 +110,6 @@ export function OwnerCustomersClient(props: {
                   </td>
                   <td className="px-4 py-3 tabular-nums">{c.paidCount}</td>
                   <td className="px-4 py-3 tabular-nums">{formatRupeesFromPaise(c.spendPaise)}</td>
-                  <td className="px-4 py-3 tabular-nums">
-                    {c.progress ? `${c.progress.visitsCompleted}/${c.progress.visitsRequired}` : "—"}
-                  </td>
                   <td className="px-4 py-3 text-xs text-[#475569]">{formatDateTimeIst(c.lastPaidAt)}</td>
                 </tr>
               ))}

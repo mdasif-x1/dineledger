@@ -29,28 +29,14 @@ export const payBillCustomerSchema = z.strictObject({
   name: z.string().trim().max(100).optional().default(""),
 });
 
-export const payBillSchema = z
-  .strictObject({
-    version: z.number().int().min(1),
-    customer: payBillCustomerSchema.optional(),
-    rewardId: objectIdString.optional(),
-    redeemCode: z.string().trim().min(6).max(6).optional(),
-    createLogin: z.boolean().optional().default(true),
-  })
-  .refine(
-    (v) => {
-      if (v.rewardId || v.redeemCode) {
-        return Boolean(v.customer && v.rewardId && v.redeemCode);
-      }
-      return true;
-    },
-    { message: "Redeeming a reward requires customer phone, rewardId, and 6-character redeemCode." },
-  );
+export const payBillSchema = z.strictObject({
+  version: z.number().int().min(1),
+  customer: payBillCustomerSchema.optional(),
+});
 
 export const attachCustomerSchema = z.strictObject({
   phone: z.string().trim().min(10).max(20),
   name: z.string().trim().max(100).optional().default(""),
-  createLogin: z.boolean().optional().default(true),
 });
 
 export const voidBillSchema = z.strictObject({

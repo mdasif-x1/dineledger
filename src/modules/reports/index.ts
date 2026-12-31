@@ -5,7 +5,6 @@ export {
   getOwnerCustomerProfile,
   getOwnerCustomersList,
   getOwnerSummaryReport,
-  getRewardsReport,
   getSalesBreakdownReport,
   getTodayReport,
 } from "./service";

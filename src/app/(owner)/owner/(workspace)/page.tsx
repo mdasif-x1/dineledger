@@ -3,7 +3,6 @@ import { addDaysToBusinessDate, getBusinessDate } from "@/lib/time";
 import {
   getItemPerformanceReport,
   getOwnerSummaryReport,
-  getRewardsReport,
   getSalesBreakdownReport,
 } from "@/modules/reports";
 import { requirePageSession } from "@/platform/pageAuth";
@@ -19,11 +18,10 @@ export default async function OwnerOverviewPage() {
   const today = getBusinessDate();
   const range = { from: addDaysToBusinessDate(today, -29), to: today };
 
-  const [summary, sales, items, rewards] = await Promise.all([
+  const [summary, sales, items] = await Promise.all([
     getOwnerSummaryReport(tenant.id, range),
     getSalesBreakdownReport(tenant.id, range),
     getItemPerformanceReport(tenant.id, range),
-    getRewardsReport(tenant.id, range),
   ]);
 
   const maxDailyPaise = Math.max(1, ...sales.daily.map((d) => d.totalPaise));
@@ -90,18 +88,6 @@ export default async function OwnerOverviewPage() {
             <p className="text-xs text-[#64748B]">
               {summary.pilotKpis.returning30dCount}/{summary.pilotKpis.totalCustomers} members
             </p>
-          </div>
-          <div>
-            <p className="text-xs text-[#64748B]">Rewards redeemed</p>
-            <p className="text-xl font-semibold tabular-nums">{rewards.redeemed}</p>
-            <p className="text-xs text-[#64748B]">
-              {rewards.unlocked} unlocked · {rewards.expired} expired
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-[#64748B]">Discount given</p>
-            <p className="text-xl font-semibold tabular-nums">{formatInr(summary.pilotKpis.totalDiscountPaise)}</p>
-            <p className="text-xs text-[#64748B]">Redemption rate {rewards.redemptionRatePct}%</p>
           </div>
         </div>
       </section>

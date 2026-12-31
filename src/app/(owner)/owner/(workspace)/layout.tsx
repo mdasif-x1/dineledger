@@ -12,7 +12,6 @@ const OWNER_NAV = [
   { href: "/owner/tables", label: "Tables & QR" },
   { href: "/owner/customers", label: "Customers" },
   { href: "/owner/bills", label: "Bills & voids" },
-  { href: "/owner/rewards", label: "Rewards" },
   { href: "/owner/staff", label: "Staff" },
   { href: "/owner/site", label: "Website" },
   { href: "/owner/audit", label: "Activity log" },

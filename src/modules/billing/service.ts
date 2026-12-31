@@ -3,24 +3,15 @@ import { normalizeIndianPhone } from "@/lib/phone";
 import { getBusinessDate } from "@/lib/time";
 import {
   applyCustomerVoidRecompute,
-  provisionCustomerLoginPostCommit,
   recordCustomerPaidBill,
   upsertCustomer,
   type CustomerRecord,
 } from "@/modules/customers";
-import {
-  applyStampInTx,
-  redeemRewardInTx,
-  reverseStampAndRedemptionInTx,
-  type ProgressView,
-  type UsableRewardView,
-} from "@/modules/loyalty";
 import { findMenuItemsByIds } from "@/modules/menu";
 import { writeAuditLog } from "@/platform/audit";
 import { withTransaction } from "@/platform/db";
 import { AppError } from "@/platform/errors";
 import { lookupIdempotency, saveIdempotency } from "@/platform/idempotency";
-import { enforceRateLimit } from "@/platform/ratelimit";
 import type { AppRole } from "@/platform/routeRegistry";
 import {
   aggregatePaidBillsTotal,
@@ -267,22 +258,11 @@ export async function editBill(params: {
 
 export interface PayBillResult {
   bill: BillRecord;
-  progress: ProgressView | null;
-  stamped: boolean;
-  stampSkipReason?: "NO_CAMPAIGN" | "COOLDOWN" | "BELOW_MIN_BILL";
-  rewardUnlocked: UsableRewardView | null;
-  temporaryPin?: string;
-  waLink?: string;
-  secretAlreadyIssued?: boolean;
-  customerNeedsLogin?: boolean;
 }
-
-const WRONG_REDEEM_LIMIT = { name: "wrong_redeem_code", points: 5, durationSeconds: 900 };
 
 /**
  * Pays an open bill in ONE MongoDB transaction (TRD §8).
  * - Idempotency route and payload hash explicitly include `billId` (DECISIONS.md §4).
- * - Customer login provisioning runs strictly AFTER the transaction commits (TRD §5).
  */
 export async function payBill(params: {
   restaurantId: string;
@@ -291,9 +271,6 @@ export async function payBill(params: {
   billId: string;
   version: number;
   customer?: { phone: string; name: string };
-  rewardId?: string;
-  redeemCode?: string;
-  createLogin?: boolean;
   actorId: string;
   actorRole: AppRole;
   requestId: string;
@@ -310,8 +287,6 @@ export async function payBill(params: {
     billId: params.billId,
     version: params.version,
     customerPhone: normalizedPhone?.e164 ?? null,
-    rewardId: params.rewardId ?? null,
-    hasRedeemCode: Boolean(params.redeemCode),
   };
 
   const pre = await lookupIdempotency<PayBillResult>(
@@ -321,11 +296,9 @@ export async function payBill(params: {
     payload,
   );
   if (pre.hit) {
-    return { ...pre.response, secretAlreadyIssued: true };
+    return pre.response;
   }
 
-  let wrongCodeCustomerId: string | null = null;
-  const postCommitBox: { customer: CustomerRecord | null } = { customer: null };
   let txResult: PayBillResult;
 
   try {
@@ -364,64 +337,17 @@ export async function payBill(params: {
         );
       }
 
-      let discountPaise = 0;
-      let redeemedRewardId: string | null = null;
-      if (params.rewardId && params.redeemCode) {
-        if (!customer) {
-          throw new AppError("VALIDATION", "Customer phone is required to redeem a reward.");
-        }
-        try {
-          const redemption = await redeemRewardInTx({
-            restaurantId: params.restaurantId,
-            customer,
-            rewardId: params.rewardId,
-            redeemCode: params.redeemCode,
-            subtotalPaise,
-            billId: existing.id,
-            now,
-            session,
-          });
-          discountPaise = redemption.discountPaise;
-          redeemedRewardId = redemption.reward.id;
-        } catch (err) {
-          if (err instanceof AppError && (err as AppError & { isWrongRedeemCode?: boolean }).isWrongRedeemCode) {
-            wrongCodeCustomerId = customer.id;
-          }
-          throw err;
-        }
-      }
-
+      const discountPaise = 0;
       const totalPaise = Math.max(0, subtotalPaise - discountPaise);
 
-      // Stamp uses actual amount paid (totalPaise) after discount (PRD §4.4).
-      let stampEnrollmentId: string | null = null;
-      let stamped = false;
-      let stampSkipReason: PayBillResult["stampSkipReason"];
-      let progress: ProgressView | null = null;
-      let rewardUnlocked: UsableRewardView | null = null;
-
       if (customer) {
-        const stampRes = await applyStampInTx({
-          restaurantId: params.restaurantId,
-          customer,
-          billId: existing.id,
-          totalPaise,
-          paidAt: now,
-          session,
-        });
-        stamped = stampRes.stamped;
-        stampEnrollmentId = stampRes.enrollmentId ?? null;
-        stampSkipReason = stampRes.skipReason;
-        progress = stampRes.progress;
-        rewardUnlocked = stampRes.rewardUnlocked;
-
         await recordCustomerPaidBill(
           {
             restaurantId: params.restaurantId,
             customerId: customer.id,
             paidPaise: totalPaise,
             paidAt: now,
-            stamped,
+            stamped: false,
           },
           session,
         );
@@ -436,8 +362,8 @@ export async function payBill(params: {
           discountPaise,
           totalPaise,
           customerId: customer?.id ?? null,
-          rewardId: redeemedRewardId,
-          stampEnrollmentId,
+          rewardId: null,
+          stampEnrollmentId: null,
           businessDate,
           paidAt: now,
         },
@@ -470,49 +396,13 @@ export async function payBill(params: {
             subtotalPaise,
             discountPaise,
             totalPaise,
-            stamped,
-            redeemedRewardId,
           },
           requestId: params.requestId,
         },
         session,
       );
-      if (redeemedRewardId) {
-        await writeAuditLog(
-          {
-            restaurantId: params.restaurantId,
-            actorId: params.actorId,
-            role: params.actorRole,
-            action: "REWARD_REDEEMED",
-            targetId: redeemedRewardId,
-            after: { billId: paidBill.id, discountPaise },
-            requestId: params.requestId,
-          },
-          session,
-        );
-      }
-      if (stamped && stampEnrollmentId) {
-        await writeAuditLog(
-          {
-            restaurantId: params.restaurantId,
-            actorId: params.actorId,
-            role: params.actorRole,
-            action: "STAMP_ADDED",
-            targetId: stampEnrollmentId,
-            after: { billId: paidBill.id, paidPaise: totalPaise, rewardUnlockedId: rewardUnlocked?.id ?? null },
-            requestId: params.requestId,
-          },
-          session,
-        );
-      }
-
       const storedResult: PayBillResult = {
         bill: paidBill,
-        progress,
-        stamped,
-        ...(stampSkipReason ? { stampSkipReason } : {}),
-        rewardUnlocked,
-        secretAlreadyIssued: true,
       };
 
       await saveIdempotency(
@@ -527,19 +417,9 @@ export async function payBill(params: {
         session,
       );
 
-      if (customer && !customer.authUserId && params.createLogin !== false) {
-        postCommitBox.customer = customer;
-      }
-
-      return { ...storedResult, secretAlreadyIssued: false };
+      return storedResult;
     });
   } catch (err) {
-    if (wrongCodeCustomerId) {
-      await enforceRateLimit(
-        WRONG_REDEEM_LIMIT,
-        `${params.restaurantId}:redeem_fail:${wrongCodeCustomerId}`,
-      );
-    }
     if (isMongoDuplicateKeyError(err)) {
       const replay = await lookupIdempotency<PayBillResult>(
         params.restaurantId,
@@ -547,31 +427,9 @@ export async function payBill(params: {
         params.idempotencyKey,
         payload,
       );
-      if (replay.hit) return { ...replay.response, secretAlreadyIssued: true };
+      if (replay.hit) return replay.response;
     }
     throw err;
-  }
-
-  // Strictly AFTER transaction commit: provision customer login if needed (TRD §5).
-  if (postCommitBox.customer && !txResult.secretAlreadyIssued) {
-    const prov = await provisionCustomerLoginPostCommit({
-      restaurantId: params.restaurantId,
-      customer: postCommitBox.customer,
-      restaurantName: params.restaurantName,
-      actorId: params.actorId,
-      actorRole: params.actorRole,
-      requestId: params.requestId,
-      loginUrl: params.loginUrl,
-    });
-    if (prov.provisioned) {
-      return {
-        ...txResult,
-        temporaryPin: prov.temporaryPin,
-        waLink: prov.waLink,
-        secretAlreadyIssued: false,
-      };
-    }
-    return { ...txResult, customerNeedsLogin: true };
   }
 
   return txResult;
@@ -594,14 +452,6 @@ export async function attachCustomerToPaidBill(params: {
   idempotencyKey: string;
 }): Promise<{
   bill: BillRecord;
-  progress: ProgressView | null;
-  stamped: boolean;
-  stampSkipReason?: "NO_CAMPAIGN" | "COOLDOWN" | "BELOW_MIN_BILL";
-  rewardUnlocked: UsableRewardView | null;
-  temporaryPin?: string;
-  waLink?: string;
-  secretAlreadyIssued?: boolean;
-  customerNeedsLogin?: boolean;
 }> {
   const normalizedPhone = normalizeIndianPhone(params.phone);
   if (!normalizedPhone) {
@@ -613,25 +463,14 @@ export async function attachCustomerToPaidBill(params: {
 
   const pre = await lookupIdempotency<{
     bill: BillRecord;
-    progress: ProgressView | null;
-    stamped: boolean;
-    stampSkipReason?: "NO_CAMPAIGN" | "COOLDOWN" | "BELOW_MIN_BILL";
-    rewardUnlocked: UsableRewardView | null;
-    secretAlreadyIssued?: boolean;
   }>(params.restaurantId, route, params.idempotencyKey, payload);
-  if (pre.hit) return { ...pre.response, secretAlreadyIssued: true };
+  if (pre.hit) return pre.response;
 
-  const postCommitBox: { customer: CustomerRecord | null } = { customer: null };
   const txResult = await withTransaction(async (session) => {
     const idem = await lookupIdempotency<{
       bill: BillRecord;
-      progress: ProgressView | null;
-      stamped: boolean;
-      stampSkipReason?: "NO_CAMPAIGN" | "COOLDOWN" | "BELOW_MIN_BILL";
-      rewardUnlocked: UsableRewardView | null;
-      secretAlreadyIssued?: boolean;
     }>(params.restaurantId, route, params.idempotencyKey, payload, session);
-    if (idem.hit) return { ...idem.response, secretAlreadyIssued: true };
+    if (idem.hit) return idem.response;
 
     const bill = await findBillById(params.restaurantId, params.billId, session);
     if (!bill) throw new AppError("NOT_FOUND", "Bill not found.");
@@ -653,23 +492,15 @@ export async function attachCustomerToPaidBill(params: {
       session,
     );
 
-    const stampAt = bill.paidAt ?? new Date();
-    const stampRes = await applyStampInTx({
-      restaurantId: params.restaurantId,
-      customer,
-      billId: bill.id,
-      totalPaise: bill.totalPaise,
-      paidAt: stampAt,
-      session,
-    });
+    const paidAt = bill.paidAt ?? new Date();
 
     await recordCustomerPaidBill(
       {
         restaurantId: params.restaurantId,
         customerId: customer.id,
         paidPaise: bill.totalPaise,
-        paidAt: stampAt,
-        stamped: stampRes.stamped,
+        paidAt,
+        stamped: false,
       },
       session,
     );
@@ -679,7 +510,7 @@ export async function attachCustomerToPaidBill(params: {
         restaurantId: params.restaurantId,
         billId: bill.id,
         customerId: customer.id,
-        stampEnrollmentId: stampRes.enrollmentId ?? null,
+        stampEnrollmentId: null,
       },
       session,
     );
@@ -694,7 +525,7 @@ export async function attachCustomerToPaidBill(params: {
         role: params.actorRole,
         action: "BILL_CUSTOMER_ATTACHED",
         targetId: updated.id,
-        after: { customerId: customer.id, stamped: stampRes.stamped },
+        after: { customerId: customer.id },
         requestId: params.requestId,
       },
       session,
@@ -702,11 +533,6 @@ export async function attachCustomerToPaidBill(params: {
 
     const stored = {
       bill: updated,
-      progress: stampRes.progress,
-      stamped: stampRes.stamped,
-      ...(stampRes.skipReason ? { stampSkipReason: stampRes.skipReason } : {}),
-      rewardUnlocked: stampRes.rewardUnlocked,
-      secretAlreadyIssued: true,
     };
 
     await saveIdempotency(
@@ -721,33 +547,10 @@ export async function attachCustomerToPaidBill(params: {
       session,
     );
 
-    if (!customer.authUserId && params.createLogin !== false) {
-      postCommitBox.customer = customer;
-    }
-
-    return { ...stored, secretAlreadyIssued: false };
+    return stored;
   });
 
-  if (postCommitBox.customer && !txResult.secretAlreadyIssued) {
-    const prov = await provisionCustomerLoginPostCommit({
-      restaurantId: params.restaurantId,
-      customer: postCommitBox.customer,
-      restaurantName: params.restaurantName,
-      actorId: params.actorId,
-      actorRole: params.actorRole,
-      requestId: params.requestId,
-      loginUrl: params.loginUrl,
-    });
-    if (prov.provisioned) {
-      return {
-        ...txResult,
-        temporaryPin: prov.temporaryPin,
-        waLink: prov.waLink,
-        secretAlreadyIssued: false,
-      };
-    }
-    return { ...txResult, customerNeedsLogin: true };
-  }
+  return txResult;
 
   return txResult;
 }
@@ -805,19 +608,8 @@ export async function voidBill(params: {
       throw new AppError("CONFLICT", "Bill was already voided concurrently.");
     }
 
-    let flags: string[] = [];
+    const flags: string[] = [];
     if (existing.customerId) {
-      const reversal = await reverseStampAndRedemptionInTx({
-        restaurantId: params.restaurantId,
-        customerId: existing.customerId,
-        billId: existing.id,
-        stampEnrollmentId: existing.stampEnrollmentId,
-        redeemedRewardId: existing.rewardId,
-        now,
-        session,
-      });
-      flags = reversal.flags;
-
       // Recompute counters strictly from remaining non-voided paid bills.
       const recomputed = await recomputeCustomerCountersFromBills(
         params.restaurantId,

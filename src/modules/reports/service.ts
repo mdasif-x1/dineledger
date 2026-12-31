@@ -15,25 +15,12 @@ import {
   findCustomerById,
   listCustomersPaginated,
 } from "@/modules/customers";
-import {
-  aggregateRewardStats,
-  getCustomerLoyaltySnapshot,
-  listActiveEnrollmentsByCustomerIds,
-} from "@/modules/loyalty";
 import { listActiveItemsWithCreatedAt } from "@/modules/menu";
 import { writeAuditLog } from "@/platform/audit";
 import { getAuthStateByUserId } from "@/platform/authState";
 import { AppError } from "@/platform/errors";
 
 // Strictly read-only analytics module (TRD §3): writes ONLY audit entries for CSV exports.
-
-function istDateToStartUtc(businessDate: string): Date {
-  return new Date(`${businessDate}T00:00:00+05:30`);
-}
-
-function istDateToEndUtc(businessDate: string): Date {
-  return new Date(`${businessDate}T23:59:59.999+05:30`);
-}
 
 function safePct(part: number, whole: number): number {
   if (whole <= 0) return 0;
@@ -62,7 +49,7 @@ export async function getOwnerSummaryReport(
   const mom = getMomComparisonRanges(now);
   const thirtyDaysAgo = new Date(now.getTime() - 30 * 86_400_000);
 
-  const [todayAgg, weekAgg, rangeAgg, mtdAgg, prevMtdAgg, custStats, rewardStats] =
+  const [todayAgg, weekAgg, rangeAgg, mtdAgg, prevMtdAgg, custStats] =
     await Promise.all([
       aggregatePaidBillsTotal(restaurantId, today, today),
       aggregatePaidBillsTotal(restaurantId, weekFrom, today),
@@ -70,12 +57,6 @@ export async function getOwnerSummaryReport(
       aggregatePaidBillsTotal(restaurantId, mom.current.from, mom.current.to),
       aggregatePaidBillsTotal(restaurantId, mom.previous.from, mom.previous.to),
       countCustomersStats(restaurantId, thirtyDaysAgo),
-      aggregateRewardStats(
-        restaurantId,
-        istDateToStartUtc(range.from),
-        istDateToEndUtc(range.to),
-        now,
-      ),
     ]);
 
   const momDeltaPct =
@@ -110,7 +91,6 @@ export async function getOwnerSummaryReport(
       totalCustomers: custStats.total,
       returning30dCount: custStats.returning30d,
       returning30dPct: safePct(custStats.returning30d, custStats.total),
-      rewardsRedeemed: rewardStats.redeemed,
       totalDiscountPaise: rangeAgg.discountPaise,
     },
     salesNotProfitNote: true,
@@ -220,24 +200,6 @@ export async function getItemPerformanceReport(
   return { range, bestSellers, worstSellers, newItemsUnder7Days: newItems };
 }
 
-export async function getRewardsReport(
-  restaurantId: string,
-  range: { from: string; to: string },
-  now: Date = new Date(),
-) {
-  const stats = await aggregateRewardStats(
-    restaurantId,
-    istDateToStartUtc(range.from),
-    istDateToEndUtc(range.to),
-    now,
-  );
-  return {
-    range,
-    ...stats,
-    redemptionRatePct: safePct(stats.redeemed, stats.unlocked),
-  };
-}
-
 export async function getOwnerCustomersList(
   restaurantId: string,
   options: {
@@ -259,32 +221,16 @@ export async function getOwnerCustomersList(
     limit: options.limit,
   });
 
-  const enrollments = await listActiveEnrollmentsByCustomerIds(
-    restaurantId,
-    page.items.map((c) => c.id),
-  );
-
   return {
-    items: page.items.map((c) => {
-      const enr = enrollments.get(c.id);
-      const validEnr = enr && enr.expiresAt.getTime() > now.getTime() ? enr : null;
-      return {
-        id: c.id,
-        name: c.name,
-        phone: c.phone,
-        hasLogin: Boolean(c.authUserId),
-        paidCount: c.paidCount,
-        spendPaise: c.spendPaise,
-        lastPaidAt: c.lastPaidAt ? c.lastPaidAt.toISOString() : null,
-        progress: validEnr
-          ? {
-              visitsCompleted: validEnr.visits.length,
-              visitsRequired: validEnr.rules.visitsRequired,
-              expiresAt: validEnr.expiresAt.toISOString(),
-            }
-          : null,
-      };
-    }),
+    items: page.items.map((c) => ({
+      id: c.id,
+      name: c.name,
+      phone: c.phone,
+      hasLogin: Boolean(c.authUserId),
+      paidCount: c.paidCount,
+      spendPaise: c.spendPaise,
+      lastPaidAt: c.lastPaidAt ? c.lastPaidAt.toISOString() : null,
+    })),
     nextCursor: page.nextCursor,
   };
 }
@@ -293,8 +239,7 @@ export async function getOwnerCustomerProfile(restaurantId: string, customerId: 
   const customer = await findCustomerById(restaurantId, customerId);
   if (!customer) throw new AppError("NOT_FOUND", "Customer not found.");
 
-  const [loyalty, bills, authState] = await Promise.all([
-    getCustomerLoyaltySnapshot(restaurantId, customer.id),
+  const [bills, authState] = await Promise.all([
     listAllPaidBillsForCustomer(restaurantId, customer.id),
     customer.authUserId ? getAuthStateByUserId(customer.authUserId) : Promise.resolve(null),
   ]);
@@ -345,7 +290,6 @@ export async function getOwnerCustomerProfile(restaurantId: string, customerId: 
       lastPaidAt: customer.lastPaidAt ? customer.lastPaidAt.toISOString() : null,
       lastStampedAt: customer.lastStampedAt ? customer.lastStampedAt.toISOString() : null,
     },
-    loyalty,
     topItems,
     recentBills: bills.slice(0, 20).map((b) => ({
       id: b.id,

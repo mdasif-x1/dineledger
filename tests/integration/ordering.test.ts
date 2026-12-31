@@ -13,7 +13,6 @@ import { PATCH as patchTableRoute } from "@/app/api/v1/tables/[id]/route";
 import { GET as scanQrRoute } from "@/app/t/[token]/route";
 import { syncBillingIndexes } from "@/modules/billing";
 import { syncCustomerIndexes } from "@/modules/customers";
-import { syncLoyaltyIndexes } from "@/modules/loyalty";
 import { addMenuCategory, addMenuItem, editMenuItem, syncMenuIndexes } from "@/modules/menu";
 import { ensureOrderingBillPaidHookRegistered, syncOrderingIndexes } from "@/modules/ordering";
 import { createRestaurant, syncRestaurantIndexes } from "@/modules/restaurant";
@@ -91,7 +90,6 @@ describe("T10 (Stage 2): QR tables, sessions, orders, warnings, cancel, accept->
       syncCustomerIndexes(),
       syncMenuIndexes(),
       syncBillingIndexes(),
-      syncLoyaltyIndexes(),
       syncOrderingIndexes(),
     ]);
 

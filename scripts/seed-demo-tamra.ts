@@ -5,7 +5,6 @@ import { syncBillingIndexes } from "@/modules/billing";
 import { getBillModel, getCounterModel } from "@/modules/billing/model";
 import { syncCustomerIndexes } from "@/modules/customers";
 import { getCustomerModel } from "@/modules/customers/model";
-import { findActiveCampaign, syncLoyaltyIndexes, updateCampaignRules } from "@/modules/loyalty";
 import { getMenuCategoryModel, getMenuItemModel } from "@/modules/menu/model";
 import { syncOrderingIndexes } from "@/modules/ordering";
 import { getTableModel } from "@/modules/ordering/model";
@@ -29,7 +28,6 @@ async function main() {
     syncAuthStateIndexes(),
     syncCustomerIndexes(),
     syncBillingIndexes(),
-    syncLoyaltyIndexes(),
     syncOrderingIndexes(),
     getMenuCategoryModel().syncIndexes(),
     getMenuItemModel().syncIndexes(),
@@ -410,28 +408,6 @@ async function main() {
         sort: 20,
       },
     ]);
-  }
-
-  // Ensure default PRD 4.4 loyalty campaign exists for Tamra demo.
-  const existingCampaign = await findActiveCampaign(tenant.id);
-  if (!existingCampaign) {
-    await updateCampaignRules({
-      restaurantId: tenant.id,
-      input: {
-        active: true,
-        visitsRequired: 6,
-        cycleDays: 60,
-        rateBps: 600,
-        capPaise: 30_000,
-        floorPaise: 0,
-        rewardValidDays: 30,
-        minBillPaise: 0,
-        minRedeemMultiplier: 2,
-      },
-      actorId: "seed",
-      actorRole: "owner",
-      requestId: "seed-demo-campaign",
-    });
   }
 
   // Seed sample demo bills & customers ONLY when bills collection for Tamra is empty (local/demo only).

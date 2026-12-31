@@ -68,35 +68,6 @@ export default async function OwnerCustomerDetailPage(props: {
       </section>
 
       <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 space-y-2">
-        <h2 className="text-sm font-semibold">Loyalty progress &amp; rewards</h2>
-        {profile.loyalty.progress ? (
-          <p className="text-sm">
-            Active cycle:{" "}
-            <strong>
-              {profile.loyalty.progress.visitsCompleted}/{profile.loyalty.progress.visitsRequired}{" "}
-              visits
-            </strong>{" "}
-            · {formatInr(profile.loyalty.progress.spendPaise)} spent (
-            {profile.loyalty.progress.daysLeft}d left)
-          </p>
-        ) : (
-          <p className="text-sm text-[#64748B]">No active cycle.</p>
-        )}
-        {profile.loyalty.allRewards.length > 0 && (
-          <ul className="divide-y divide-[#F1F5F9] pt-2 text-xs">
-            {profile.loyalty.allRewards.map((r) => (
-              <li key={r.id} className="flex justify-between py-2 tabular-nums">
-                <span>
-                  {formatInr(r.amountPaise)} (min {formatInr(r.minBillPaise)})
-                </span>
-                <span className="uppercase font-medium text-[#475569]">{r.status}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 space-y-2">
         <h2 className="text-sm font-semibold">Recent paid bills</h2>
         <ul className="divide-y divide-[#F1F5F9] text-sm">
           {profile.recentBills.map((b) => (

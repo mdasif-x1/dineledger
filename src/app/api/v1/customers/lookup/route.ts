@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { lookupCustomerForCounter, lookupCustomerSchema } from "@/modules/customers";
-import { getCustomerLoyaltySnapshot } from "@/modules/loyalty";
 import { withGuard } from "@/platform/guard";
 import { loadSessionFromRequest } from "@/platform/session";
 
@@ -17,18 +16,6 @@ export const POST = withGuard(
     if (!customer) {
       return NextResponse.json({ customer: null }, { status: 200 });
     }
-    const loyalty = await getCustomerLoyaltySnapshot(restaurantId, customer.id);
-    // PRD §4.7: staff sees name, hasLogin, locked, progress, usable rewards ONLY (never redeemCode).
-    return NextResponse.json(
-      {
-        customer: {
-          ...customer,
-          campaignActive: loyalty.campaignActive,
-          progress: loyalty.progress,
-          usableRewards: loyalty.usableRewards,
-        },
-      },
-      { status: 200 },
-    );
+    return NextResponse.json({ customer }, { status: 200 });
   },
 );

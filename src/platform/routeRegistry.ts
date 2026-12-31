@@ -16,15 +16,10 @@ export interface RouteRegistryEntry {
 
 export const ROUTE_REGISTRY: RouteRegistryEntry[] = [
   // T3: Auth, customer login/PIN, and staff management
-  { method: "POST", path: "/auth/customer/login", access: "public", roles: [], isolationTestFile: "tests/integration/auth-security.test.ts" },
-  { method: "POST", path: "/auth/customer/change-pin", access: "tenant", roles: ["customer"], isolationTestFile: "tests/integration/auth-security.test.ts" },
   { method: "POST", path: "/auth/staff/login", access: "public", roles: [], isolationTestFile: "tests/integration/auth-security.test.ts" },
   { method: "POST", path: "/auth/staff/change-password", access: "tenant", roles: ["staff", "owner"], isolationTestFile: "tests/integration/auth-security.test.ts" },
   { method: "POST", path: "/auth/logout", access: "tenant", roles: ["customer", "staff", "owner"], isolationTestFile: "tests/integration/auth-security.test.ts" },
   { method: "POST", path: "/customers/lookup", access: "tenant", roles: ["staff", "owner"], isolationTestFile: "tests/integration/auth-security.test.ts" },
-  { method: "POST", path: "/customers/[id]/create-login", access: "tenant", roles: ["staff", "owner"], isolationTestFile: "tests/integration/auth-security.test.ts" },
-  { method: "POST", path: "/customers/[id]/reset-pin", access: "tenant", roles: ["owner"], isolationTestFile: "tests/integration/auth-security.test.ts" },
-  { method: "POST", path: "/customers/[id]/unlock", access: "tenant", roles: ["staff", "owner"], isolationTestFile: "tests/integration/auth-security.test.ts" },
   { method: "GET", path: "/staff", access: "tenant", roles: ["owner"], isolationTestFile: "tests/integration/auth-security.test.ts" },
   { method: "POST", path: "/staff", access: "tenant", roles: ["owner"], isolationTestFile: "tests/integration/auth-security.test.ts" },
   { method: "PATCH", path: "/staff/[id]", access: "tenant", roles: ["owner"], isolationTestFile: "tests/integration/auth-security.test.ts" },
@@ -54,17 +49,11 @@ export const ROUTE_REGISTRY: RouteRegistryEntry[] = [
   { method: "POST", path: "/bills/[id]/pay", access: "tenant", roles: ["staff", "owner"], isolationTestFile: "tests/integration/billing-loyalty.test.ts" },
   { method: "POST", path: "/bills/[id]/customer", access: "tenant", roles: ["staff", "owner"], isolationTestFile: "tests/integration/billing-loyalty.test.ts" },
   { method: "POST", path: "/bills/[id]/void", access: "tenant", roles: ["owner"], isolationTestFile: "tests/integration/billing-loyalty.test.ts" },
-  // T7: Loyalty
-  { method: "GET", path: "/settings/campaign", access: "tenant", roles: ["owner"], isolationTestFile: "tests/integration/billing-loyalty.test.ts" },
-  { method: "PUT", path: "/settings/campaign", access: "tenant", roles: ["owner"], isolationTestFile: "tests/integration/billing-loyalty.test.ts" },
-  { method: "GET", path: "/me/rewards", access: "tenant", roles: ["customer"], isolationTestFile: "tests/integration/billing-loyalty.test.ts" },
-  { method: "GET", path: "/me/history", access: "tenant", roles: ["customer"], isolationTestFile: "tests/integration/billing-loyalty.test.ts" },
   // T8: Reports, customer profiles, audit, CSV exports
   { method: "GET", path: "/reports/today", access: "tenant", roles: ["staff", "owner"], isolationTestFile: "tests/integration/reports-exports.test.ts" },
   { method: "GET", path: "/reports/summary", access: "tenant", roles: ["owner"], isolationTestFile: "tests/integration/reports-exports.test.ts" },
   { method: "GET", path: "/reports/sales", access: "tenant", roles: ["owner"], isolationTestFile: "tests/integration/reports-exports.test.ts" },
   { method: "GET", path: "/reports/items", access: "tenant", roles: ["owner"], isolationTestFile: "tests/integration/reports-exports.test.ts" },
-  { method: "GET", path: "/reports/rewards", access: "tenant", roles: ["owner"], isolationTestFile: "tests/integration/reports-exports.test.ts" },
   { method: "GET", path: "/customers", access: "tenant", roles: ["owner"], isolationTestFile: "tests/integration/reports-exports.test.ts" },
   { method: "GET", path: "/customers/[id]", access: "tenant", roles: ["owner"], isolationTestFile: "tests/integration/reports-exports.test.ts" },
   { method: "GET", path: "/audit", access: "tenant", roles: ["owner"], isolationTestFile: "tests/integration/reports-exports.test.ts" },

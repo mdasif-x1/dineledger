@@ -1,10 +1,7 @@
 import { NextResponse } from "next/server";
-import { ensureLoyaltyResumeHookRegistered } from "@/modules/loyalty";
 import { adminPatchRestaurantSchema, updateAdminRestaurant } from "@/platform/admin";
 import { withPlatformGuard } from "@/platform/guard";
 import { loadSessionFromRequest } from "@/platform/session";
-
-ensureLoyaltyResumeHookRegistered();
 
 export const PATCH = withPlatformGuard(
   {
