@@ -271,9 +271,7 @@ export default async function HomePage() {
           </div>
         </div>
 
-        <div>
-          <div>
-            {/* Native CSS scroll-snap tasting strip on dark band (up to 6 signature dishes) */}
+        {/* Native CSS scroll-snap tasting strip on dark band (up to 6 signature dishes) */}
           {signatureItems.length > 1 && (
             <div className="mt-4 pt-6 border-t border-[var(--color-band-line)] lg:mt-10 lg:pt-7">
               <div className="flex items-center justify-between gap-3 mb-4">
