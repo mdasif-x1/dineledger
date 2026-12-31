@@ -442,20 +442,20 @@ export function MenuBrowser(props: {
                 <div className="bg-[#faf6ec] p-6 sm:p-8 flex flex-col justify-between">
                   <div>
                     <div className="flex items-baseline justify-between gap-2 border-b border-[#e5dccb] pb-3">
-                      <div>
+                      <div className="min-w-0">
                         <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#7f1d1d]">
                           Chapter {String(safeIdx + 1).padStart(2, "0")}
                         </p>
-                        <h3 className="font-display mt-0.5 text-3xl uppercase text-[#4a1815]">
+                        <h3 className="font-display mt-0.5 truncate text-3xl uppercase text-[#4a1815]">
                           {activeCat.name}
                         </h3>
                       </div>
-                      <span className="text-xs text-[#64748b] tabular-nums">
+                      <span className="shrink-0 text-xs text-[#64748b] tabular-nums">
                         {activeCat.items.length} dishes
                       </span>
                     </div>
 
-                    <ul className="mt-4 divide-y divide-[#efe6d5]">
+                    <ul className="mt-4 h-[400px] sm:h-[440px] overflow-y-auto pr-1 divide-y divide-[#efe6d5]">
                       {activeCat.items.map((item) => {
                         const qty = cart[item.id] ?? 0;
                         return (
