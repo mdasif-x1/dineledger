@@ -81,12 +81,12 @@ export function HeroRotatingTable({
               <span className="text-white/80">Signature Selection</span>
             </div>
 
-            <h1 className="font-display mt-2 text-[clamp(48px,7vw,78px)] uppercase leading-[0.92] tracking-tight">
-              <span className="block text-white">{line1}</span>
-              {line2 && <span className="block text-[#fbbf24]">{line2}</span>}
+            <h1 className="font-display mt-2 h-[108px] sm:h-[132px] lg:h-[154px] text-[clamp(44px,6.5vw,76px)] uppercase leading-[0.94] tracking-tight overflow-hidden">
+              <span className="block truncate text-white">{line1}</span>
+              <span className="block truncate text-[#fbbf24]">{line2 || "\u00A0"}</span>
             </h1>
 
-            <p className="mt-3.5 max-w-[44ch] text-sm sm:text-base leading-relaxed text-[#e2e8f0]/90">
+            <p className="mt-3 max-w-[44ch] h-[48px] sm:h-[52px] text-sm sm:text-base leading-relaxed text-[#e2e8f0]/90 line-clamp-2">
               {activeDish?.description || tagline}
             </p>
 
@@ -147,9 +147,9 @@ export function HeroRotatingTable({
             )}
           </div>
 
-          {/* Right column: Oversized rotating linen table */}
+          {/* Right column: Fixed-dimension rotating linen table */}
           <div className="relative flex items-center justify-center lg:justify-end">
-            <div className="relative aspect-square w-full max-w-[340px] sm:max-w-[440px] lg:max-w-[540px] lg:-mr-24">
+            <div className="relative aspect-square w-[310px] sm:w-[420px] lg:w-[520px] shrink-0 lg:-mr-20">
               {/* Rotating linen disc */}
               <div
                 className="relative h-full w-full rounded-full border-[8px] border-[#3f1414] bg-[#efe5d5] shadow-[0_24px_64px_rgba(0,0,0,0.45)] transition-transform duration-700 ease-out"

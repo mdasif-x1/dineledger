@@ -69,21 +69,17 @@ export default async function HomePage() {
         }))}
       />
 
-      {/* 2. Current Offers (06-offers.png crimson promo banner style, real DB offers only) */}
+      {/* 2. Current Offers (06-offers.png crimson-gold Nawabi promo cards, real DB offers only) */}
       {activeOffers.length > 0 && (
-        <section aria-labelledby="offers-heading" className="bg-white py-12 sm:py-16">
+        <section aria-labelledby="offers-heading" className="bg-[#faf6ef] py-12 sm:py-16">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="mx-auto max-w-xl text-center">
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#b91c1c]">House notes</p>
+            <div className="text-center">
               <h2
                 id="offers-heading"
-                className="font-display mt-1 text-4xl sm:text-5xl uppercase text-[#7f1d1d]"
+                className="font-display text-4xl sm:text-5xl uppercase text-[#7f1d1d]"
               >
-                Current Offers
+                Current <span className="text-[#eab308]">Offers</span>
               </h2>
-              <p className="mt-2 text-xs text-[#64748b]">
-                Shown at counter only — no automatic billing discount.
-              </p>
             </div>
 
             <div className="mt-8 grid gap-6 md:grid-cols-2">
@@ -92,11 +88,11 @@ export default async function HomePage() {
                 return (
                   <article
                     key={offer.id}
-                    className="relative flex flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-[#7f1d1d] via-[#991b1b] to-[#581c1c] p-6 sm:p-8 text-white shadow-[0_16px_40px_rgba(127,29,29,0.22)] sm:flex-row sm:items-center gap-6"
+                    className="relative flex flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-[#7f1d1d] via-[#991b1b] to-[#4a1815] p-6 sm:p-8 text-white ring-1 ring-[#fbbf24]/35 shadow-[0_18px_45px_rgba(127,29,29,0.24)] sm:flex-row sm:items-center gap-6"
                   >
                     <div className="min-w-0 flex-1">
                       <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#fbbf24]">
-                        {restaurant.name} · Counter Offer
+                        {restaurant.name}
                       </p>
                       <h3 className="font-display mt-1.5 text-3xl sm:text-4xl uppercase leading-[0.95] text-white">
                         {offer.title}
@@ -253,7 +249,7 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 4. The Menu Book (07-menu-book.png 2-page cream spread with chapter index & dotted dish rows) */}
+      {/* 4. The Menu Book (07-menu-book.png 2-page cream spread with spine shadow & dotted dish rows) */}
       {showFeatured && (
         <section
           aria-labelledby="featured-heading"
@@ -261,20 +257,17 @@ export default async function HomePage() {
         >
           <div className="mx-auto max-w-5xl px-4 sm:px-6">
             <div className="text-center">
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#991b1b]">
-                &mdash; The Menu &mdash;
-              </p>
               <h2
                 id="featured-heading"
-                className="font-display mt-1 text-4xl sm:text-6xl uppercase text-[#7f1d1d]"
+                className="font-display text-4xl sm:text-6xl uppercase text-[#7f1d1d]"
               >
                 Open The <span className="text-[#eab308]">Book</span>
               </h2>
             </div>
 
-            <div className="mt-8 grid overflow-hidden rounded-2xl border border-[#e5dccb] bg-[#f7f1e3] shadow-[0_24px_60px_rgba(15,23,42,0.14)] md:grid-cols-2">
-              {/* Left book page: Story + Chapter Index */}
-              <div className="border-b md:border-b-0 md:border-r border-[#e5dccb] p-6 sm:p-10 flex flex-col justify-between">
+            <div className="mt-8 grid overflow-hidden rounded-3xl border border-[#e5dccb] bg-[#f7f1e3] shadow-[0_28px_70px_rgba(63,20,20,0.16)] md:grid-cols-2">
+              {/* Left book page: Story + Chapter Index + Spine Crease */}
+              <div className="border-b md:border-b-0 md:border-r border-[#dfd3bc] md:shadow-[inset_-16px_0_28px_-18px_rgba(63,20,20,0.22)] p-6 sm:p-10 flex flex-col justify-between">
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#991b1b]">
                     Welcome to
@@ -363,17 +356,17 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 5. Our kitchen / story — dramatic dark heritage spread (Dishoom x Masque) */}
+      {/* 5. Our kitchen / story — Nawabi crimson-gold heritage spread */}
       {showStory && (
         <section
           aria-labelledby="story-heading"
-          className="hero-band border-y border-[var(--color-band-line)] py-14 sm:py-20"
+          className="bg-gradient-to-br from-[#2d0f0f] via-[#4a1815] to-[#1e1b18] py-14 sm:py-20 text-white"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-center lg:gap-14">
               {storyImage && (
-                <div className="double-frame-dark min-w-0 rounded-[16px] p-3">
-                  <div className="aspect-[4/3] overflow-hidden rounded-[10px]">
+                <div className="min-w-0 rounded-3xl border border-[#fbbf24]/35 bg-black/25 p-2.5 shadow-2xl">
+                  <div className="aspect-[4/3] overflow-hidden rounded-2xl">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={storyImage.src}
@@ -389,22 +382,18 @@ export default async function HomePage() {
                 </div>
               )}
               <div className="min-w-0 max-w-[58ch]">
-                <p className="chapter-label text-[var(--color-accent)]">Our craft</p>
                 <h2
                   id="story-heading"
-                  className="font-display mt-2 text-3xl sm:text-5xl font-semibold leading-[1.08] text-[var(--color-band-ink)]"
+                  className="font-display text-4xl sm:text-6xl uppercase leading-[0.95] text-white"
                 >
-                  {restaurant.content.storyTitle || "Our kitchen"}
+                  {restaurant.content.storyTitle || "Our Kitchen"}
                 </h2>
-                <div className="rule-diamond rule-diamond-dark mt-4 max-w-[180px]" aria-hidden="true">
-                  <span className="rule-diamond-mark" />
-                </div>
-                <p className="mt-5 text-base leading-relaxed text-[var(--color-band-muted)] whitespace-pre-line">
+                <p className="mt-5 text-base leading-relaxed text-[#e2e8f0]/90 whitespace-pre-line">
                   {restaurant.content.story}
                 </p>
                 <Link
                   href="/about"
-                  className="press-control mt-7 inline-flex min-h-12 items-center rounded-full border border-[var(--color-accent)] px-6 text-sm font-semibold text-[var(--color-accent)] hover:bg-[var(--color-accent)] hover:text-[var(--color-accent-contrast)]"
+                  className="mt-7 inline-flex min-h-11 items-center rounded-full bg-[#fbbf24] px-6 text-[11px] font-bold uppercase tracking-[0.14em] text-[#0f172a] shadow hover:bg-white transition"
                 >
                   Read our story &rarr;
                 </Link>

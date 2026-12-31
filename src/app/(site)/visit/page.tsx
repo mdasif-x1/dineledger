@@ -36,102 +36,104 @@ export default async function VisitPage() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
-        <div className="grid gap-6 md:grid-cols-2">
-          <div className="double-frame rounded-[16px] bg-[var(--color-surface)] p-6">
-          <h2 className="font-display text-xl font-semibold text-[var(--color-text)]">
-            Address &amp; contact
-          </h2>
-          <p className="mt-3 text-base text-[var(--color-text)] leading-relaxed">
-            {restaurant.content.address || "Address will be updated soon."}
-          </p>
-          {restaurant.content.phone && (
-            <p className="mt-3 text-sm text-[var(--color-muted)] tabular-nums">
-              Phone: {restaurant.content.phone}
-            </p>
-          )}
-
-          <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
-            {telHref && (
-              <a
-                href={telHref}
-                className="press-control inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[var(--color-primary)] px-5 text-sm font-medium text-[var(--color-primary-contrast)]"
-              >
-                <PhoneIcon />
-                <span>Call</span>
-              </a>
-            )}
-            {waHref && (
-              <a
-                href={waHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="press-control inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] px-5 text-sm font-medium text-[var(--color-text)]"
-              >
-                <MessageIcon />
-                <span>WhatsApp</span>
-              </a>
-            )}
-            {restaurant.content.mapUrl && (
-              <a
-                href={restaurant.content.mapUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="press-control inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] px-5 text-sm font-medium text-[var(--color-text)]"
-              >
-                <MapPinIcon />
-                <span>Open in maps</span>
-              </a>
-            )}
-          </div>
-
-          {restaurant.reviewUrl && (
-            <div className="mt-6 border-t border-[var(--color-border)] pt-5">
-              <p className="text-sm text-[var(--color-muted)]">
-                Visited recently? Share an honest review with other guests.
+      <div className="bg-[#faf6ef] py-10 sm:py-14">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6">
+          <div className="grid gap-6 md:grid-cols-2">
+            <div className="rounded-3xl bg-gradient-to-br from-[#7f1d1d] via-[#991b1b] to-[#4a1815] p-7 text-white ring-1 ring-[#fbbf24]/35 shadow-[0_18px_45px_rgba(127,29,29,0.22)]">
+              <h2 className="font-display text-3xl uppercase text-[#fbbf24]">
+                Address &amp; contact
+              </h2>
+              <p className="mt-3 text-base text-white/95 leading-relaxed">
+                {restaurant.content.address || "Address will be updated soon."}
               </p>
-              <a
-                href={restaurant.reviewUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="press-control mt-3 inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--color-accent)] px-5 text-sm font-semibold text-[var(--color-accent-contrast)]"
-              >
-                <StarIcon />
-                <span>Leave a Google review</span>
-              </a>
-            </div>
-          )}
-        </div>
+              {restaurant.content.phone && (
+                <p className="mt-3 text-sm text-[#fbbf24] font-semibold tabular-nums">
+                  Phone: {restaurant.content.phone}
+                </p>
+              )}
 
-        <div className="double-frame rounded-[16px] bg-[var(--color-surface)] p-6">
-          <h2 className="font-display text-xl font-semibold text-[var(--color-text)]">
-            Opening hours (IST)
-          </h2>
-          {restaurant.hours.length === 0 ? (
-            <p className="mt-3 text-sm text-[var(--color-muted)]">Hours have not been published yet.</p>
-          ) : (
-            <dl className="mt-3 divide-y divide-[var(--color-border)] text-sm">
-              {restaurant.hours
-                .slice()
-                .sort((a, b) => a.day - b.day)
-                .map((h) => {
-                  const isToday = h.day === todayIst;
-                  return (
-                    <div key={h.day} className="flex items-center justify-between py-2.5">
-                      <dt className={isToday ? "font-semibold text-[var(--color-primary)]" : "text-[var(--color-muted)]"}>
-                        {DAY_NAMES[h.day] ?? `Day ${h.day}`}
-                        {isToday ? " (Today)" : ""}
-                      </dt>
-                      <dd className="tabular-nums font-medium text-[var(--color-text)]">
-                        {h.closed ? "Closed" : `${h.open} – ${h.close}`}
-                      </dd>
-                    </div>
-                  );
-                })}
-            </dl>
-          )}
+              <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+                {telHref && (
+                  <a
+                    href={telHref}
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#fbbf24] px-5 text-xs font-bold uppercase tracking-wider text-[#0f172a] shadow hover:bg-white transition"
+                  >
+                    <PhoneIcon />
+                    <span>Call</span>
+                  </a>
+                )}
+                {waHref && (
+                  <a
+                    href={waHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/30 bg-white/10 px-5 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/20 transition"
+                  >
+                    <MessageIcon />
+                    <span>WhatsApp</span>
+                  </a>
+                )}
+                {restaurant.content.mapUrl && (
+                  <a
+                    href={restaurant.content.mapUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/30 bg-white/10 px-5 text-xs font-bold uppercase tracking-wider text-white hover:bg-white/20 transition"
+                  >
+                    <MapPinIcon />
+                    <span>Open in maps</span>
+                  </a>
+                )}
+              </div>
+
+              {restaurant.reviewUrl && (
+                <div className="mt-6 border-t border-white/15 pt-5">
+                  <p className="text-sm text-white/80">
+                    Visited recently? Share an honest review with other guests.
+                  </p>
+                  <a
+                    href={restaurant.reviewUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-xs font-bold uppercase tracking-wider text-[#7f1d1d] hover:bg-[#fbbf24] transition"
+                  >
+                    <StarIcon />
+                    <span>Leave a Google review</span>
+                  </a>
+                </div>
+              )}
+            </div>
+
+            <div className="rounded-3xl border border-[#e5dccb] bg-white p-7 shadow-[0_12px_32px_rgba(15,23,42,0.08)]">
+              <h2 className="font-display text-3xl uppercase text-[#7f1d1d]">
+                Opening hours (IST)
+              </h2>
+              {restaurant.hours.length === 0 ? (
+                <p className="mt-3 text-sm text-[#64748b]">Hours have not been published yet.</p>
+              ) : (
+                <dl className="mt-4 divide-y divide-[#f1f5f9] text-sm">
+                  {restaurant.hours
+                    .slice()
+                    .sort((a, b) => a.day - b.day)
+                    .map((h) => {
+                      const isToday = h.day === todayIst;
+                      return (
+                        <div key={h.day} className="flex items-center justify-between py-2.5">
+                          <dt className={isToday ? "font-bold text-[#991b1b]" : "text-[#64748b]"}>
+                            {DAY_NAMES[h.day] ?? `Day ${h.day}`}
+                            {isToday ? " (Today)" : ""}
+                          </dt>
+                          <dd className="tabular-nums font-semibold text-[#0f172a]">
+                            {h.closed ? "Closed" : `${h.open} – ${h.close}`}
+                          </dd>
+                        </div>
+                      );
+                    })}
+                </dl>
+              )}
+            </div>
+          </div>
         </div>
-      </div>
       </div>
     </div>
   );
