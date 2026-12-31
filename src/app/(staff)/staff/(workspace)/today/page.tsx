@@ -13,20 +13,22 @@ export default async function StaffTodayPage() {
   const today = await getTodayReport(tenant.id);
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
-      <h1 className="text-xl font-semibold">Today&apos;s counter summary</h1>
-      <p className="text-xs text-[#475569]">Business date (IST): {today.businessDate}</p>
-      <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
-          <p className="text-xs font-medium text-[#64748B]">Paid bills</p>
-          <p className="mt-1 text-3xl font-bold tabular-nums">{today.billsCount}</p>
+    <div className="mx-auto max-w-2xl space-y-5">
+      <div>
+        <h1 className="portal-display text-3xl text-[#4a1815]">Today&apos;s counter summary</h1>
+        <p className="mt-1 text-xs font-medium text-[#64748b]">Business date (IST): {today.businessDate}</p>
+      </div>
+      <div className="grid grid-cols-2 gap-4">
+        <div className="rounded-2xl border border-[#e5dccb] bg-white p-5 shadow-xs">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#7f1d1d]">Paid bills</p>
+          <p className="mt-1.5 text-3xl font-bold tabular-nums text-[#0f172a]">{today.billsCount}</p>
         </div>
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-5">
-          <p className="text-xs font-medium text-[#64748B]">Collected total</p>
-          <p className="mt-1 text-3xl font-bold tabular-nums">{formatInr(today.totalPaise)}</p>
+        <div className="rounded-2xl border border-[#e5dccb] bg-white p-5 shadow-xs">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#7f1d1d]">Collected total</p>
+          <p className="mt-1.5 text-3xl font-bold tabular-nums text-[#4a1815]">{formatInr(today.totalPaise)}</p>
         </div>
       </div>
-      <p className="text-xs text-[#64748B]">
+      <p className="text-xs text-[#64748b]">
         Voided bills are excluded. Totals represent sales, not profit.
       </p>
     </div>

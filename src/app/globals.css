@@ -317,3 +317,49 @@
     transition: none !important;
   }
 }
+
+/* Step 2: Shared Portal Shell (readability-first Nawabi work screens) */
+.portal-shell {
+  background-color: #faf6ef;
+  color: #0f172a;
+}
+.portal-shell .portal-display {
+  font-family: var(--portal-font-display), Georgia, "Times New Roman", serif;
+  font-weight: 700;
+}
+.portal-shell table {
+  border-collapse: collapse;
+}
+.portal-shell thead th {
+  background-color: #f7f1e3;
+  color: #4a1815;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-bottom: 1px solid #e5dccb;
+}
+.portal-shell tbody tr {
+  border-bottom: 1px solid #efe6d5;
+}
+.portal-shell tbody tr:hover {
+  background-color: #faf6ec;
+}
+.portal-shell h1 {
+  font-family: var(--portal-font-display), Georgia, "Times New Roman", serif;
+  color: #4a1815;
+  font-weight: 700;
+}
+.portal-shell input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+.portal-shell select,
+.portal-shell textarea {
+  border-color: #d6c7b2;
+  border-radius: 0.75rem;
+}
+.portal-shell input:focus,
+.portal-shell select:focus,
+.portal-shell textarea:focus {
+  border-color: #4a1815;
+  outline: 2px solid rgba(251, 191, 36, 0.35);
+  outline-offset: 0;
+}

@@ -28,19 +28,19 @@ export function AdminLoginForm() {
   }
 
   return (
-    <div
-      className="min-h-dvh flex items-center justify-center bg-[#F8FAFC] px-4 py-10 text-[#0F172A]"
-      style={{ fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif" }}
-    >
-      <div className="w-full max-w-sm rounded-xl border border-[#E2E8F0] bg-white p-6">
-        <h1 className="text-xl font-semibold">Platform Admin</h1>
-        <p className="mt-1 text-xs text-[#475569]">
-          Restricted to operations host. Password and 6-digit TOTP authenticator code required.
-        </p>
-        <form onSubmit={onSubmit} className="mt-5 space-y-4">
+    <div className="min-h-dvh flex items-center justify-center bg-gradient-to-br from-[#3f1414] via-[#2d0f0f] to-[#1a0707] px-4 py-10 text-[#0F172A]">
+      <div className="w-full max-w-sm overflow-hidden rounded-3xl border border-[#fbbf24]/35 bg-white shadow-2xl">
+        <div className="bg-gradient-to-r from-[#4a1815] to-[#3a1212] px-6 py-5 text-white">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#fbbf24]">Operations</p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight">Platform Admin</h1>
+          <p className="mt-1 text-xs text-white/80">
+            Restricted to operations host. Password and 6-digit TOTP authenticator code required.
+          </p>
+        </div>
+        <form onSubmit={onSubmit} className="p-6 space-y-4">
           {error && <StatusBanner tone="error" message={error.message} requestId={error.requestId} />}
           <div>
-            <label htmlFor="adm-phone" className="block text-sm font-medium">
+            <label htmlFor="adm-phone" className="block text-xs font-bold uppercase tracking-wider text-[#4a1815]">
               Mobile number
             </label>
             <input
@@ -50,11 +50,11 @@ export function AdminLoginForm() {
               required
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="mt-1 min-h-12 w-full rounded-lg border border-[#CBD5E1] px-3 text-base"
+              className="mt-1.5 min-h-11 w-full rounded-xl border border-[#d6c7b2] bg-[#faf6ef]/50 px-3.5 text-base focus:border-[#4a1815] focus:outline-none"
             />
           </div>
           <div>
-            <label htmlFor="adm-pw" className="block text-sm font-medium">
+            <label htmlFor="adm-pw" className="block text-xs font-bold uppercase tracking-wider text-[#4a1815]">
               Password
             </label>
             <input
@@ -63,11 +63,11 @@ export function AdminLoginForm() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 min-h-12 w-full rounded-lg border border-[#CBD5E1] px-3 text-base"
+              className="mt-1.5 min-h-11 w-full rounded-xl border border-[#d6c7b2] bg-[#faf6ef]/50 px-3.5 text-base focus:border-[#4a1815] focus:outline-none"
             />
           </div>
           <div>
-            <label htmlFor="adm-totp" className="block text-sm font-medium">
+            <label htmlFor="adm-totp" className="block text-xs font-bold uppercase tracking-wider text-[#4a1815]">
               6-digit TOTP code
             </label>
             <input
@@ -79,13 +79,13 @@ export function AdminLoginForm() {
               required
               value={totpCode}
               onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-              className="mt-1 min-h-12 w-full rounded-lg border border-[#CBD5E1] px-3 font-mono text-base tracking-[0.25em]"
+              className="mt-1.5 min-h-11 w-full rounded-xl border border-[#d6c7b2] bg-[#faf6ef]/50 px-3.5 font-mono text-base tracking-[0.25em] focus:border-[#4a1815] focus:outline-none"
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="min-h-12 w-full rounded-lg bg-[#0F172A] px-4 text-sm font-semibold text-white disabled:opacity-60"
+            className="min-h-11 w-full rounded-full bg-[#4a1815] px-4 text-xs font-bold uppercase tracking-widest text-white hover:bg-[#7f1d1d] disabled:opacity-60 transition"
           >
             {loading ? "Signing in…" : "Sign in"}
           </button>

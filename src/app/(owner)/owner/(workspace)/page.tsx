@@ -36,44 +36,44 @@ export default async function OwnerOverviewPage() {
             Last 30 days (IST): {range.from} to {range.to} · Voided bills excluded
           </p>
         </div>
-        <span className="rounded-full bg-[#F1F5F9] px-3 py-1 text-xs font-medium text-[#334155]">
+        <span className="rounded-full border border-[#e5dccb] bg-white px-3.5 py-1 text-xs font-semibold text-[#4a1815]">
           Figures are sales, not profit
         </span>
       </div>
 
       {/* Primary KPIs */}
-      <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-4">
-          <p className="text-xs font-medium text-[#64748B]">Today</p>
-          <p className="mt-1 text-2xl font-bold tabular-nums">{formatInr(summary.today.totalPaise)}</p>
-          <p className="text-xs text-[#64748B]">{summary.today.billsCount} paid bills</p>
+      <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-2xl border border-[#e5dccb] bg-white p-4 shadow-xs">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#7f1d1d]">Today</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-[#0f172a]">{formatInr(summary.today.totalPaise)}</p>
+          <p className="text-xs text-[#64748b]">{summary.today.billsCount} paid bills</p>
         </div>
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-4">
-          <p className="text-xs font-medium text-[#64748B]">Last 7 days</p>
-          <p className="mt-1 text-2xl font-bold tabular-nums">{formatInr(summary.week.totalPaise)}</p>
-          <p className="text-xs text-[#64748B]">{summary.week.billsCount} paid bills</p>
+        <div className="rounded-2xl border border-[#e5dccb] bg-white p-4 shadow-xs">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#7f1d1d]">Last 7 days</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-[#0f172a]">{formatInr(summary.week.totalPaise)}</p>
+          <p className="text-xs text-[#64748b]">{summary.week.billsCount} paid bills</p>
         </div>
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-4">
-          <p className="text-xs font-medium text-[#64748B]">Month to date</p>
-          <p className="mt-1 text-2xl font-bold tabular-nums">{formatInr(summary.month.totalPaise)}</p>
-          <p className="text-xs text-[#64748B]">
+        <div className="rounded-2xl border border-[#e5dccb] bg-white p-4 shadow-xs">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#7f1d1d]">Month to date</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-[#0f172a]">{formatInr(summary.month.totalPaise)}</p>
+          <p className="text-xs text-[#64748b]">
             {summary.month.momDeltaPct !== null
               ? `${summary.month.momDeltaPct >= 0 ? "+" : ""}${summary.month.momDeltaPct}% vs prev MTD`
               : "No prior MTD baseline"}
           </p>
         </div>
-        <div className="rounded-xl border border-[#E2E8F0] bg-white p-4">
-          <p className="text-xs font-medium text-[#64748B]">Average bill (30d)</p>
-          <p className="mt-1 text-2xl font-bold tabular-nums">
+        <div className="rounded-2xl border border-[#e5dccb] bg-white p-4 shadow-xs">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#7f1d1d]">Average bill (30d)</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-[#0f172a]">
             {formatInr(summary.selectedRange.avgBillPaise)}
           </p>
-          <p className="text-xs text-[#64748B]">{summary.selectedRange.billsCount} bills total</p>
+          <p className="text-xs text-[#64748b]">{summary.selectedRange.billsCount} bills total</p>
         </div>
       </div>
 
       {/* Pilot KPIs (PRD §7) */}
-      <section className="rounded-xl border border-[#E2E8F0] bg-white p-4 space-y-3">
-        <h2 className="text-sm font-semibold">Loyalty &amp; pilot metrics (30d)</h2>
+      <section className="rounded-2xl border border-[#e5dccb] bg-white p-5 space-y-3 shadow-xs">
+        <h2 className="text-sm font-bold uppercase tracking-wider text-[#4a1815]">Guest &amp; pilot metrics (30d)</h2>
         <div className="grid gap-3 grid-cols-2 lg:grid-cols-4 text-sm">
           <div>
             <p className="text-xs text-[#64748B]">Phone capture rate</p>
