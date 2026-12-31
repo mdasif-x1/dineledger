@@ -255,7 +255,6 @@ export default async function HomePage() {
               </div>
             </div>
           </div>
-        </div>
 
         {/* Crimson marquee ticker (01-hero-rotating-table.png) */}
         <div className="overflow-hidden border-y border-[#b91c1c]/40 bg-[#b91c1c] py-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-white">
