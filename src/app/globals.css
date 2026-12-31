@@ -9,7 +9,6 @@
     font-size: 16px;
     line-height: 1.5;
     overflow-x: clip;
-    scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -304,4 +303,17 @@
   font-family: var(--site-font-display), Georgia, "Times New Roman", serif;
   font-weight: 700;
   letter-spacing: -0.01em;
+}
+.nav-glide-pill {
+  transition: transform 220ms ease-out, width 220ms ease-out, opacity 180ms ease-out;
+}
+@media (hover: none) {
+  .nav-glide-hover-only {
+    opacity: 0 !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-glide-pill {
+    transition: none !important;
+  }
 }

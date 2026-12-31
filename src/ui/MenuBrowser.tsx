@@ -74,6 +74,38 @@ export function MenuBrowser(props: {
   const [viewMode, setViewMode] = useState<"book" | "list">("book");
   const [chapterIdx, setChapterIdx] = useState(0);
 
+  // Sync #cat-<id> or #item-<id> hash links cleanly in Book & List views
+  useEffect(() => {
+    const syncHash = () => {
+      const hash = window.location.hash;
+      if (!hash) return;
+      if (hash.startsWith("#cat-")) {
+        const catId = hash.slice(5);
+        const idx = props.categories.findIndex((c) => c.id === catId);
+        if (idx >= 0) {
+          setChapterIdx(idx);
+          requestAnimationFrame(() => {
+            const target = document.getElementById(hash.slice(1)) ?? document.getElementById("menu-book-root");
+            target?.scrollIntoView({ behavior: "instant", block: "start" });
+          });
+        }
+      } else if (hash.startsWith("#item-")) {
+        const itemId = hash.slice(6);
+        const idx = props.categories.findIndex((c) => c.items.some((i) => i.id === itemId));
+        if (idx >= 0) {
+          setChapterIdx(idx);
+          requestAnimationFrame(() => {
+            const target = document.getElementById(hash.slice(1)) ?? document.getElementById("menu-book-root");
+            target?.scrollIntoView({ behavior: "instant", block: "start" });
+          });
+        }
+      }
+    };
+    syncHash();
+    window.addEventListener("hashchange", syncHash);
+    return () => window.removeEventListener("hashchange", syncHash);
+  }, [props.categories]);
+
   // Stage 2 QR ordering state (only active when tableSession exists)
   const [tableSession, setTableSession] = useState<TableSessionBanner | null>(
     props.initialTableSession ?? null,
@@ -347,18 +379,18 @@ export function MenuBrowser(props: {
         </div>
       </div>
 
-      {/* Sticky category jump chips */}
-      {props.categories.length > 1 && (
+      {/* Sticky category jump chips (List View) */}
+      {props.categories.length > 1 && viewMode === "list" && (
         <nav
           aria-label="Menu categories"
-          className="sticky top-14 z-20 -mx-4 mt-4 border-b border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 sm:-mx-6 sm:px-6"
+          className="sticky top-[72px] z-20 -mx-4 mt-4 border-b border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 sm:-mx-6 sm:px-6"
         >
-          <div className="snap-row">
+          <div className="flex flex-wrap gap-2">
             {props.categories.map((cat) => (
               <a
                 key={cat.id}
                 href={`#cat-${cat.id}`}
-                className="snap-item inline-flex min-h-10 items-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-4 text-sm font-medium text-[var(--color-text)] hover:border-[var(--color-primary)]"
+                className="inline-flex min-h-9 items-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 text-xs sm:text-sm font-medium text-[var(--color-text)] hover:border-[#7f1d1d]"
               >
                 {cat.name}
               </a>
@@ -393,7 +425,7 @@ export function MenuBrowser(props: {
           const safeIdx = Math.min(chapterIdx, Math.max(0, filtered.length - 1));
           const activeCat = filtered[safeIdx]!;
           return (
-            <div className="mt-8">
+            <div id="menu-book-root" className="mt-8 scroll-mt-24">
               <div className="grid grid-cols-1 overflow-hidden rounded-3xl border border-[#e5dccb] bg-[#f7f1e3] shadow-[0_24px_60px_rgba(36,11,11,0.14)] md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
                 {/* Left page: Chapter index */}
                 <div className="min-w-0 border-b md:border-b-0 md:border-r border-[#dfd3bc] md:shadow-[inset_-16px_0_28px_-18px_rgba(63,20,20,0.2)] p-5 sm:p-8 flex flex-col justify-between">

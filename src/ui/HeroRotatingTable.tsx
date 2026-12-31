@@ -62,10 +62,10 @@ export function HeroRotatingTable({
   return (
     <section
       aria-label="Signature dishes showcase"
-      className="relative overflow-hidden bg-gradient-to-br from-[#5c2415] via-[#4a1815] to-[#2d0f0f] text-white"
+      className="relative flex min-h-[calc(100svh-72px)] flex-col justify-between overflow-hidden bg-gradient-to-br from-[#5c2415] via-[#4a1815] to-[#2d0f0f] text-white"
     >
-      <div className="mx-auto max-w-6xl px-4 pt-8 pb-10 sm:px-6 lg:py-14">
-        <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-10">
+      <div className="mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-6 sm:px-6 lg:py-10">
+        <div className="grid w-full items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-10">
           {/* Left column: counter, 2-line WHITE+GOLD title, description, price+CTA, slider */}
           <div className="relative z-10 min-w-0">
             <div className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.2em] text-[#fbbf24]">
@@ -75,7 +75,7 @@ export function HeroRotatingTable({
               </span>
             </div>
 
-            <h1 className="font-display mt-2 h-[108px] sm:h-[132px] lg:h-[154px] text-[clamp(44px,6.5vw,76px)] uppercase leading-[0.94] tracking-tight overflow-hidden">
+            <h1 className="font-display mt-2 h-[88px] sm:h-[112px] lg:h-[136px] text-[clamp(36px,5vw,66px)] uppercase leading-[0.96] tracking-tight overflow-hidden">
               <span className="block truncate text-white">{line1}</span>
               <span className="block truncate text-[#fbbf24]">{line2 || "\u00A0"}</span>
             </h1>
@@ -140,7 +140,7 @@ export function HeroRotatingTable({
 
           {/* Right column: Fixed-dimension rotating linen table */}
           <div className="relative flex items-center justify-center lg:justify-end">
-            <div className="relative aspect-square w-[310px] sm:w-[420px] lg:w-[520px] shrink-0 lg:-mr-20">
+            <div className="relative aspect-square w-[270px] sm:w-[380px] lg:w-[490px] xl:w-[540px] shrink-0 lg:-mr-16">
               {/* Rotating linen disc */}
               <div
                 className="relative h-full w-full rounded-full border-[8px] border-[#3f1414] bg-[#efe5d5] shadow-[0_24px_64px_rgba(0,0,0,0.45)] transition-transform duration-700 ease-out"
