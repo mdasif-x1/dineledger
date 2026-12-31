@@ -401,7 +401,7 @@ export function MenuBrowser(props: {
                           width={88}
                           height={88}
                           loading="lazy"
-                          className="h-20 w-20 sm:h-22 sm:w-22 rounded-xl object-cover shrink-0 bg-[var(--color-surface-warm)] border border-[var(--color-border)]"
+                          className="h-18 w-18 sm:h-20 sm:w-20 rounded-full object-cover shrink-0 bg-[#faf6ef] border-2 border-[#e2e8f0] shadow-xs"
                         />
                       )}
                       <div className="min-w-0 flex-1">
@@ -410,7 +410,7 @@ export function MenuBrowser(props: {
                             <span className="mt-1 shrink-0">
                               <DietBadgeClient diet={item.diet} />
                             </span>
-                            <h3 className="text-base font-semibold text-[var(--color-text)] leading-snug">
+                            <h3 className="font-display text-xl sm:text-2xl uppercase text-[#991b1b] leading-tight">
                               {item.name}
                             </h3>
                           </div>
@@ -428,13 +428,14 @@ export function MenuBrowser(props: {
                         {tableSession && (
                           <div className="mt-2.5 flex items-center gap-2">
                             {qty === 0 ? (
-                              <button
-                                type="button"
-                                onClick={() => adjustQty(item.id, 1)}
-                                className="press-control inline-flex min-h-10 items-center rounded-full border border-[var(--color-primary)] px-4 text-xs font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-[var(--color-primary-contrast)]"
-                              >
-                                + Add
-                              </button>
+                                <button
+                                  type="button"
+                                  onClick={() => adjustQty(item.id, 1)}
+                                  aria-label={`Add ${item.name}`}
+                                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#cbd5e1] bg-white text-lg font-semibold text-[#0f172a] shadow-xs hover:border-[#991b1b] hover:text-[#991b1b] transition"
+                                >
+                                  +
+                                </button>
                             ) : (
                               <div className="inline-flex items-center rounded-full border border-[var(--color-primary)] bg-[var(--color-bg)]">
                                 <button

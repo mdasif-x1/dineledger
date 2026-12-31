@@ -162,9 +162,6 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
               <Link href="/menu" className="min-h-11 flex items-center text-[var(--color-band-ink)] hover:text-[var(--color-accent)]">
                 Menu
               </Link>
-              <Link href="/rewards/login" className="min-h-11 flex items-center text-[var(--color-band-ink)] hover:text-[var(--color-accent)]">
-                Rewards login
-              </Link>
               {showGalleryLink && (
                 <Link href="/gallery" className="min-h-11 flex items-center text-[var(--color-band-ink)] hover:text-[var(--color-accent)]">
                   Gallery
