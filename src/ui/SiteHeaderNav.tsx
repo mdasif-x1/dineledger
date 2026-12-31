@@ -119,7 +119,15 @@ export function SiteHeaderNav({
           onClick={() => handleSamePageClick("/")}
           className="font-display text-xl sm:text-2xl uppercase tracking-wide text-white leading-none truncate flex items-center gap-2 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#fbbf24] rounded-full"
         >
-          <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#fbbf24]" aria-hidden="true" />
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#fbbf24]/60 bg-[#fbbf24]/15 text-[#fbbf24] shrink-0" aria-hidden="true">
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 16h16" />
+              <path d="M6 16a6 6 0 0 1 12 0" />
+              <path d="M12 7v3" />
+              <circle cx="12" cy="6" r="1" fill="currentColor" />
+              <path d="M3 19h18" />
+            </svg>
+          </span>
           {restaurantName}
         </Link>
 
